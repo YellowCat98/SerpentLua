@@ -1,3 +1,4 @@
+#include <asp/fs/DirectoryIterator.hpp>
 #include <internal/std/Playground.hpp>
 #include <internal/std/PluginEntry.hpp>
 #include <sstream>
@@ -5,7 +6,7 @@
 using namespace SerpentLua::internal;
 using namespace geode::prelude;
 
-geode::Result<std::filesystem::path> ScriptBuiltin::Playground::resolvePath(const std::string& path) {
+geode::Result<asp::fs::Path> ScriptBuiltin::Playground::resolvePath(const std::string& path) {
 	std::size_t pos = path.find("://");
 	if (pos != std::string::npos) {
 		std::string before = path.substr(0, pos);
@@ -26,23 +27,20 @@ geode::Result<std::filesystem::path> ScriptBuiltin::Playground::resolvePath(cons
 }
 
 geode::Result<std::string> ScriptBuiltin::Playground::reverseResolvePath(const std::string& path) {
-	auto coolerPath = std::filesystem::path(path);
+	auto coolerPath = asp::fs::Path(path);
+	auto coolerComponents = coolerPath.components().collect();
 
 	for (const auto& [k, v] : ScriptBuiltin::Playground::schemes) {
-		auto coolerBegin = coolerPath.begin();
-		auto coolerEnd = coolerPath.end();
+		auto vComponents = v.components().collect();
 
-		auto vBegin = v.begin();
-		auto vEnd = v.end();
+		auto [coolerIt, vIt] = std::mismatch(coolerComponents.begin(), coolerComponents.end(), vComponents.begin(), vComponents.end());
 
-		auto [coolerIt, vIt] = std::mismatch(coolerBegin, coolerEnd, vBegin, vEnd);
+		if (vIt != vComponents.end()) continue;
 
-		if (vIt != vEnd) continue;
+		if (coolerIt != coolerComponents.end() && std::distance(coolerComponents.begin(), coolerIt) < std::distance(vComponents.begin(), vComponents.end())) continue;
 
-		if (coolerIt != coolerEnd && std::distance(coolerPath.begin(), coolerIt) < std::distance(v.begin(), v.end())) continue;
-
-		std::filesystem::path remainder;
-		for (; coolerIt != coolerEnd; ++coolerIt) {
+		asp::fs::Path remainder;
+		for (; coolerIt != coolerComponents.end(); ++coolerIt) {
 			remainder /= *coolerIt;
 		}
 
@@ -52,12 +50,12 @@ geode::Result<std::string> ScriptBuiltin::Playground::reverseResolvePath(const s
 	return Err("Cannot reverse resolve path.");
 }
 
-geode::Result<void, std::string> ScriptBuiltin::Playground::DidHeSayThatHisLastNameIsBurger(const std::filesystem::path& path) {
-	if (std::filesystem::is_symlink(path)) {
+geode::Result<void, std::string> ScriptBuiltin::Playground::DidHeSayThatHisLastNameIsBurger(const asp::fs::Path& path) {
+	if (path.isSymlink()) {
 		return Err("playground does not allow symbolic links.");
 	}
 
-	for (const auto& part : path) {
+	for (auto part : path.components().collect()) {
 		if (part == ".." || part == ".") {
 			return Err("playground does not allow `{}`.", part);
 		}
@@ -70,7 +68,6 @@ ScriptBuiltin::Playground::File ScriptBuiltin::Playground::File::create(const st
 	auto file = ScriptBuiltin::Playground::File();
 	file.readOnly = readOnly;
 
-
 	auto result = ScriptBuiltin::Playground::resolvePath(path);
 
 	if (result.isErr()) {
@@ -79,8 +76,8 @@ ScriptBuiltin::Playground::File ScriptBuiltin::Playground::File::create(const st
 		return file;
 	}
 
-	std::filesystem::path thePath = result.unwrap();
-	file.path = utils::string::pathToString(thePath);
+	asp::fs::Path thePath = result.unwrap();
+	file.path = thePath.string();
 
 	auto check = ScriptBuiltin::Playground::DidHeSayThatHisLastNameIsBurger(thePath);
 	if (check.isErr()) {
@@ -89,18 +86,18 @@ ScriptBuiltin::Playground::File ScriptBuiltin::Playground::File::create(const st
 		return file;
 	}
 
-	if (!std::filesystem::exists(thePath)) {
-		auto result = utils::file::createDirectoryAll(thePath.parent_path());
+	if (!asp::fs::exists(thePath)) {
+		auto result = asp::fs::createDirAll(*(thePath.parent()));
 		if (result.isErr()) {
 			file.errs.push_back(*(result.err()));
-		}
-		std::ofstream the(thePath); // this auto creates it
-		if (!the.is_open()) {
-			file.failed = true;
-			file.errs.push_back("Failed to open file.");
 			return file;
 		}
-		the.close(); // we do not need this file just yet
+		auto fileRes = asp::fs::File::create(thePath);
+		if (fileRes.isErr()) {
+			file.failed = true;
+			file.errs.push_back(fmt::format("Failed to open file: {}", fileRes.unwrapErr()));
+			return file;
+		}
 	}
 
 	return file;
@@ -149,17 +146,19 @@ void ScriptBuiltin::Playground::File::append(const std::string& what) {
 int ScriptBuiltin::Playground::File::erase() {
 	if (failed) return 1;
 
-	if (!std::filesystem::remove(std::filesystem::path(path))) return 1;
+	if (asp::fs::remove(asp::fs::Path(path)).isErr()) return 1;
 
 	return 0;
 }
 
 std::string ScriptBuiltin::Playground::File::getPath() {
+	if (failed) return "";
 	return path;
 }
 
 std::string ScriptBuiltin::Playground::File::getName(bool withExtension) {
-	return withExtension ? utils::string::pathToString(std::filesystem::path(path).filename()) : utils::string::pathToString(std::filesystem::path(path).stem());
+	if (failed) return "";
+	return withExtension ? asp::fs::Path(path).filename()->string() : std::string(*(asp::fs::Path(path).filename()->stem()));
 }
 
 ScriptBuiltin::Playground::Folder ScriptBuiltin::Playground::Folder::create(const std::string& path) {
@@ -174,7 +173,7 @@ ScriptBuiltin::Playground::Folder ScriptBuiltin::Playground::Folder::create(cons
 	}
 
 	auto thePath = result.unwrap();
-	folder.path = utils::string::pathToString(thePath);
+	folder.path = thePath.string();
 
 	auto check = ScriptBuiltin::Playground::DidHeSayThatHisLastNameIsBurger(thePath);
 	if (check.isErr()) {
@@ -183,7 +182,7 @@ ScriptBuiltin::Playground::Folder ScriptBuiltin::Playground::Folder::create(cons
 		return folder;
 	}
 
-	if (!std::filesystem::exists(thePath)) {
+	if (!asp::fs::exists(thePath)) {
 		auto result = utils::file::createDirectoryAll(thePath);
 		if (result.isErr()) {
 			folder.errs.push_back(*(result.err()));
@@ -195,13 +194,13 @@ ScriptBuiltin::Playground::Folder ScriptBuiltin::Playground::Folder::create(cons
 }
 
 bool ScriptBuiltin::Playground::Folder::exists(const std::string& item) {
-	return std::filesystem::exists(std::filesystem::path(path) / item);
+	return asp::fs::exists(asp::fs::Path(path) / item);
 }
 
 int ScriptBuiltin::Playground::Folder::erase() {
 	if (failed) return 1;
 
-	if (!std::filesystem::remove_all(std::filesystem::path(path))) return 1;
+	if (asp::fs::removeDirAll(asp::fs::Path(path)).isErr()) return 1;
 
 	return 0;
 }
@@ -210,22 +209,34 @@ int ScriptBuiltin::Playground::Folder::erase() {
 sol::table ScriptBuiltin::Playground::Folder::items(sol::this_state ts) {
 	sol::state_view state(ts);
 
+	if (failed) return state.create_table(); // anything that uses the path has to check if it failed since nothing here checks that
 
 	auto list = state.create_table();
 
+	auto iter = asp::fs::iterDir(asp::fs::Path(path));
+	if (iter.isErr()) {
+		log::error("[PLAYGROUND] Failed to create directory iterator: {}", iter.unwrapErr());
+		return state.create_table();
+	}
 	int index = 1;
-	for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(path))) {
-		auto item = entry.path();
-
-		std::string type = std::filesystem::is_directory(item) ? "folder" : "file";
-
-		auto result = ScriptBuiltin::Playground::reverseResolvePath(utils::string::pathToString(item));
+	for (const auto& result : iter.unwrap()) {
 		if (result.isErr()) {
-			log::error("[PLAYGROUND] Failed to reverse resolve path: {}", *(result.err()));
+			log::error("[PLAYGROUND] Iterator entry returned error: {}", result.unwrapErr());
+			return state.create_table();
+		}
+		auto entry = result.unwrap();
+	
+		auto item = entry.path;
+
+		std::string type = item.isDir() ? "folder" : "file";
+
+		auto reverseResult = ScriptBuiltin::Playground::reverseResolvePath(item.string());
+		if (reverseResult.isErr()) {
+			log::error("[PLAYGROUND] Failed to reverse resolve path: {}", *(reverseResult.err()));
 			return state.create_table();
 		}
 
-		auto resolved = result.unwrap();
+		auto resolved = reverseResult.unwrap();
 
 		auto table = state.create_table();
 		table["type"] = type;
@@ -251,11 +262,13 @@ int ScriptBuiltin::Playground::Folder::errSize() {
 }
 
 std::string ScriptBuiltin::Playground::Folder::getPath() {
+	if (failed) return "";
 	return path;
 }
 
 std::string ScriptBuiltin::Playground::Folder::getName() {
-	return utils::string::pathToString(std::filesystem::path(path).filename());
+	if (failed) return "";
+	return asp::fs::Path(path).filename()->string();
 }
 
 sol::table ScriptBuiltin::Playground::entry(sol::state_view state) {
@@ -263,7 +276,7 @@ sol::table ScriptBuiltin::Playground::entry(sol::state_view state) {
 	lua_State* L = state;
 
 	auto scriptDir = Mod::get()->getConfigDir() / "playground" / ScriptBuiltin::getMetadata(L)->getID();
-	if (!std::filesystem::exists(scriptDir)) {
+	if (!asp::fs::exists(scriptDir)) {
 		auto result = utils::file::createDirectoryAll(scriptDir);
 		if (result.isErr()) {
 			log::error("[PLAYGROUND]: Couldn't create script directory for {}.\nErr: {}", ScriptBuiltin::getMetadata(L)->getName(), *(result.err()));
@@ -271,7 +284,7 @@ sol::table ScriptBuiltin::Playground::entry(sol::state_view state) {
 	}
 
 	auto saveDir = Mod::get()->getSaveDir() / "playground" / ScriptBuiltin::getMetadata(L)->getID();
-	if (!std::filesystem::exists(saveDir)) {
+	if (!asp::fs::exists(saveDir)) {
 		auto result = utils::file::createDirectoryAll(saveDir);
 		if (result.isErr()) {
 			log::error("[PLAYGROUND]: Couldn't create script directory for {}.\nErr: {}", ScriptBuiltin::getMetadata(L)->getName(), *(result.err()));

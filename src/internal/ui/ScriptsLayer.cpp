@@ -267,7 +267,7 @@ bool ScriptsLayer::init(Source source) {
 			"Cancel", "Restart",
 			[](FLAlertLayer*, bool btn2) {
 				if (btn2) {
-					game::restart(true);
+					utils::game::restart(true);
 				}
 			}
 		);
@@ -318,24 +318,22 @@ void ScriptsLayer::changesMade() {
 	ScriptsLayer::pendingRestart = true;
 }
 
-void ScriptsLayer::startImport(std::filesystem::path path, std::filesystem::path dest, std::filesystem::copy_options options) {
-	std::error_code ec;
-	std::filesystem::copy_file(path, dest, options, ec);
+void ScriptsLayer::startImport(asp::fs::Path path, asp::fs::Path dest) {
+	auto copyResult = asp::fs::copy(path, dest);
 
-	if (ec) {
+	if (copyResult.isErr()) {
 		FLAlertLayer::create(
 			"Error",
-			fmt::format("An error occurred importing {}!\nErr: {}", path.filename(), ec.message()),
+			fmt::format("An error occurred importing {}!\nErr: {}", *(path.filename()), copyResult.unwrapErr()),
 			"OK"
 		)->show();
 	} else {
 		ScriptsLayer::changesMade();
-		if (this->source == Source::Plugins) Mod::get()->setSavedValue<bool>(fmt::format("safe-{}", path.stem()), true);
-		else if (!Mod::get()->hasSavedValue(fmt::format("enabled-{}", path.stem()))) Mod::get()->setSavedValue<bool>(fmt::format("enabled-{}", path.stem()), true); // auto enable script on import
+		if (!Mod::get()->hasSavedValue(fmt::format("enabled-{}", *(path.stem())))) Mod::get()->setSavedValue<bool>(fmt::format("enabled-{}", *(path.stem())), true); // auto enable script on import
 		geode::createQuickPopup(
 			"Success",
-			fmt::format("{} has been imported successfully!\nWould you like to restart for it to take effect?", path.filename()),
-			"Cancel", "Restart",
+			fmt::format("{} has been imported successfully!\nWould you like to restart for it to take effect?", *(path.filename())),
+			"Later", "Restart",
 			[](FLAlertLayer*, bool btn2) {
 				if (btn2) {
 					utils::game::restart(true);
@@ -351,7 +349,7 @@ void ScriptsLayer::importPlugin(CCObject*) {
 			.description = this->source == Source::Plugins ? "SerpentLua Plugins" : "Lua Scripts",
 			.files = { this->source == Source::Plugins ? "*.slp" : "*.lua"}
 		}}
-	}), ([this](geode::Result<std::optional<std::filesystem::path>> result) {
+	}), ([this](geode::Result<std::optional<asp::fs::Path>> result) {
 		if (result.isErr()) {
 			FLAlertLayer::create(
 				"Error",
@@ -367,31 +365,30 @@ void ScriptsLayer::importPlugin(CCObject*) {
 		auto path = *opt;
 		geode::createQuickPopup(
 			"Confirm",
-			fmt::format("Are you sure you want to import {}?", path.filename()),
+			fmt::format("Are you sure you want to import {}?", *(path.filename())),
 			"Cancel", "Confirm",
 			[=, this](FLAlertLayer*, bool btn2) {
 				if (btn2) {
-					auto dest = Mod::get()->getConfigDir()/(this->source == Source::Plugins ? "plugins" : "scripts")/path.filename();
+					auto dest = Mod::get()->getConfigDir()/(this->source == Source::Plugins ? "plugins" : "scripts")/(*(path.filename()));
 
-					std::error_code ec;
 					if (Mod::get()->getSettingValue<bool>("overwrite")) {
-						this->startImport(path, dest, std::filesystem::copy_options::overwrite_existing);
+						this->startImport(path, dest);
 						return;
 					}
-					if (std::filesystem::exists(dest)) {
+					if (asp::fs::exists(dest)) {
 						std::string tip = !Mod::get()->setSavedValue<bool>("show-overwrite-tip", true) ? "\n<cy>Tip</c>: Enabling the <cr>\"Skip Overwrite Confirmation\"</c> setting will skip overwrite confirmation in the future." : "";
 						geode::createQuickPopup(
 							"File Exists",
-							fmt::format("{} already exists! would you like to overwrite it?{}", path.filename(), tip),
+							fmt::format("{} already exists! would you like to overwrite it?{}", *(path.filename()), tip),
 							"Cancel", "Overwrite",
 							[path, dest, this](FLAlertLayer*, bool btn2) {
 								if (!btn2) return;
 
-								this->startImport(path, dest, std::filesystem::copy_options::overwrite_existing);
+								this->startImport(path, dest);
 							}
 						);
 					} else {
-						this->startImport(path, dest, std::filesystem::copy_options::none);
+						this->startImport(path, dest);
 					}
 				}
 			}

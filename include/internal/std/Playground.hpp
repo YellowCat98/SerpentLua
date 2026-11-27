@@ -5,11 +5,11 @@
 namespace SerpentLua::internal::ScriptBuiltin::Playground {
 	sol::table entry(sol::state_view state); 
 
-	geode::Result<std::filesystem::path> resolvePath(const std::string& path);
+	geode::Result<asp::fs::Path> resolvePath(const std::string& path);
 	geode::Result<std::string> reverseResolvePath(const std::string& path);
-	geode::Result<void, std::string> DidHeSayThatHisLastNameIsBurger(const std::filesystem::path& path);
+	geode::Result<void, std::string> DidHeSayThatHisLastNameIsBurger(const asp::fs::Path& path);
 
-	inline std::unordered_map<std::string, std::filesystem::path> schemes;
+	inline std::unordered_map<std::string, asp::fs::Path> schemes;
 	struct File final {
 		static File create(const std::string& path, bool readOnly);
 
@@ -26,7 +26,8 @@ namespace SerpentLua::internal::ScriptBuiltin::Playground {
 		std::string getName(bool withExtension);
 	private:
 		std::vector<std::string> errs;
-		std::string path; // i really dont want to wrap sol2 around std::filesystem::path
+		std::string path; // i really dont want to wrap sol2 around asp::fs::Path
+		// TODO: try to do somethin with this here
 		bool readOnly;
 		bool failed;
 	};

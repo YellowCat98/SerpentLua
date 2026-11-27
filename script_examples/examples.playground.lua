@@ -119,20 +119,26 @@ local function check(file)
 	end
 end
 
+SL.log.info("Checking for .. in path")
 check(pg.File.create("script://../superBadFile.txt", false))
 --Playground doesn't allow `..`, `.`, and symlinks.
 
+SL.log.info("Checking for invalid playgroudn syntax")
 check(pg.File.create("The The", false))
 --Invalid playground syntax.
 
+SL.log.info("Checking for unknown scheme")
 check(pg.File.create("TheThe://The.The", false))
 --Unknown scheme `TheThe`
 
+SL.log.info("creating a read-only file")
 local notReallyAnError = pg.File.create("script://meowmeow.txt", true)
 --Not an error, though it's read-only.
 
+SL.log.info("Checking if notreallyanerror has errors")
 if hasErrs(notReallyAnError) then return end
 
+SL.log.info("Writing to a readonly file")
 notReallyAnError:append("Hello")
 notReallyAnError:write("NO")
 --Both of these lines silently fail because notReallyAnError is read-only.

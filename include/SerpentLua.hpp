@@ -5,7 +5,8 @@
 #include <Geode/Geode.hpp>
 #include <string>
 #include <vector>
-#include <filesystem>
+#include <asp/fs.hpp>
+#include <asp/iter.hpp>
 #include <lua.hpp>
 
 #ifdef GEODE_IS_WINDOWS
@@ -60,7 +61,7 @@ namespace SerpentLua {
 	public:
 		#ifdef YELLOWCAT98_SERPENTLUA_EXPORTING
 			static ScriptMetadata* create(std::map<std::string, std::string>& metadata);
-			static geode::Result<ScriptMetadata*, std::string> createFromScript(const std::filesystem::path& scriptPath);
+			static geode::Result<ScriptMetadata*, std::string> createFromScript(const asp::fs::Path& scriptPath);
 			void setPlugins();
 			ScriptMetadata(){}
 		#endif

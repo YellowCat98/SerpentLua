@@ -44,7 +44,7 @@ namespace SerpentLua::internal::ui {
 	
 		void importPlugin(cocos2d::CCObject*);
 
-		void startImport(std::filesystem::path path, std::filesystem::path dest, std::filesystem::copy_options options);
+		void startImport(asp::fs::Path path, asp::fs::Path dest);
 
 		int currentPage;
 		int itemsPerPage;

@@ -8,8 +8,14 @@ using namespace geode::prelude;
 void StartupOperations::loadScripts() {
 	auto configDir = Mod::get()->getConfigDir();
 	// setup metadata first
-	for (const auto& file : std::filesystem::directory_iterator(configDir/"scripts")) {
-		if (file.path().extension() != ".lua") {
+
+	auto iter = asp::fs::iterDir(configDir/"scripts");
+	if (iter.isErr()) return;
+
+	for (const auto& fileRes : iter.unwrap()) {
+		if (fileRes.isErr()) return;
+		auto file = fileRes.unwrap().path;
+		if (file.extension() != "lua") {
 			log::warn("Non-lua file was found in scripts directory, will be ignored.");
 			continue;
 		}

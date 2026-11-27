@@ -11,12 +11,12 @@ using namespace geode::prelude;
 using namespace SerpentLua::internal;
 using namespace SerpentLua;
 
-Result<void, std::vector<std::pair<std::string, std::string>>> createDirs(const std::filesystem::path& where, const std::vector<std::string>& dirs) {
+Result<void, std::vector<std::pair<std::string, std::string>>> createDirs(const asp::fs::Path& where, const std::vector<std::string>& dirs) {
 	std::vector<std::pair<std::string, std::string>> errs;
 	for (auto& dir : dirs) {
-		if (!std::filesystem::exists(where / dir)) {
+		if (!asp::fs::exists(where / dir)) {
 			auto result = utils::file::createDirectoryAll(where / dir);
-			if (result.isErr()) errs.push_back({dir, result.err().value()});
+			if (result.isErr()) errs.push_back({dir, result.unwrapErr()});
 		}
 	}
 

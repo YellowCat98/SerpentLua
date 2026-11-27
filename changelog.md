@@ -12,8 +12,10 @@
 - API changes: added `PluginMetadata` and `ScriptMetadata` getter functions and made the variables private. (`getName`, `getID`, etc.)
 - API changes: Removed `PluginMetadata::loaded`, `ScriptMetadata::loaded`, `ScriptMetadata::nostd`.
 - Scripts: removed `--@nostd` metadata flag.
-- Plugins: Do not unload unused plugins so Mod Developers can assume their plugin is alive
+- Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive
 - Internal: Reorganized code. (boy do i have to reorganize code a lot!)
+- Support for 2.2091.
+- Removed usage of `std::filesystem::path` and replaced it with `asp::fs`, this includes the Playground.
 
 ## 1.7.0
 - Script Metadata: Reorganize code.

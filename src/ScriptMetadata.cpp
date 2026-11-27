@@ -73,21 +73,24 @@ SerpentLua::ScriptMetadata* SerpentLua::ScriptMetadata::getScriptByState(lua_Sta
 	return SerpentLua::internal::RuntimeManager::get()->getScriptByState(L);
 }
 
-geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetadata::createFromScript(const std::filesystem::path& scriptPath) {
-	if (!std::filesystem::exists(scriptPath)) return Err("Script {} doesn't exist.", scriptPath.filename());
-	log::info("Script `{}` creation: Initialized.", scriptPath.filename());
-	std::ifstream file(scriptPath);
-	if (!file.is_open()) return Err("Script `{}` creation: an error occured opening file.", scriptPath.filename());
+geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetadata::createFromScript(const asp::fs::Path& scriptPath) {
+	if (!scriptPath.exists()) return Err("Script {} doesn't exist.", *(scriptPath.filename()));
+	log::info("Script `{}` creation: Initialized.", *(scriptPath.filename()));
+	auto contentsRes = asp::fs::readToString(scriptPath);
+	if (contentsRes.isErr()) return Err("Script `{}` creation: Unable to read file: {}", *(scriptPath.filename()), contentsRes.unwrapErr());
+	auto contents = contentsRes.unwrap();
 
 	std::vector<std::string> lines;
-	std::string line;
 	size_t count = 0;
 	size_t max = 7;
 
-	while (std::getline(file, line) && count < max) {
-		lines.push_back(line);
+	for (auto line : asp::iter::lines(contents)) {
+		lines.push_back(std::string(line));
 		++count;
+		if (count >= max) break;
 	}
+
+	log::info("{}", lines);
 
 	// now to PARSING
 	std::map<std::string, std::string> metadata; // turn the lines into a more readable format
@@ -96,32 +99,32 @@ geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetada
 			return std::isspace(c);
 		})) continue;
 		auto pair = Utility::parseMetadataEntry(line);
-		if (pair == std::pair<std::string, std::string>({})) return Err("Script `{}` metadata: The first {} lines in a script must be metadata.", scriptPath.filename(), max+1);
+		if (pair == std::pair<std::string, std::string>({})) return Err("Script `{}` metadata: The first {} lines in a script must be metadata.", *(scriptPath.filename()), max+1);
 
-		if (metadata.contains(pair.first)) return Err("Script `{}` metadata: Metadata already contains key {}", scriptPath.filename(), pair.first);
+		if (metadata.contains(pair.first)) return Err("Script `{}` metadata: Metadata already contains key {}", *(scriptPath.filename()), pair.first);
 
 		metadata.insert(pair);
 	}
-	log::debug("Script `{}` metadata: Retrieved metadata, checking metadata validity...", scriptPath.filename());
+	log::debug("Script `{}` metadata: Retrieved metadata, checking metadata validity...", *(scriptPath.filename()));
 
 
 	// checking for metadata validity
 	std::vector<std::string> requiredKeys = {"name", "id", "version", "serpent-version", "developer"};
 
 	for (auto& req : requiredKeys) {
-		if (!metadata.contains(req)) return Err("Script `{}` metadata: Metadata is missing `{}` key.", scriptPath.filename(), req);
+		if (!metadata.contains(req)) return Err("Script `{}` metadata: Metadata is missing `{}` key.", *(scriptPath.filename()), req);
 	}
 
 	requiredKeys.push_back("plugins"); // same for this one
 	for (const auto& [key, value] : metadata) { // this also disallows things like `--@  developer hello`
 		auto it = std::find(requiredKeys.begin(), requiredKeys.end(), key);
-		if (it == requiredKeys.end()) return Err("Script `{}` metadata: Unknown Metadata key: {}", scriptPath.filename(), key);
+		if (it == requiredKeys.end()) return Err("Script `{}` metadata: Unknown Metadata key: {}", *(scriptPath.filename()), key);
 	}
 	
 	// HOW the fuck did i forget this holy fucking SHIT.
-	metadata.insert({"path", utils::string::pathToString(scriptPath)});
+	metadata.insert({"path", scriptPath.string()});
 
-	if (scriptPath.stem() != metadata.at("id")) return Err("Script `{}` metadata: Script filename with the extension omitted must match Script ID. ({} != {})", scriptPath.filename(), scriptPath.stem(), metadata.at("id"));
+	if (scriptPath.stem() != metadata.at("id")) return Err("Script `{}` metadata: Script filename with the extension omitted must match Script ID. ({} != {})", *(scriptPath.filename()), scriptPath.stem(), metadata.at("id"));
 
 	auto res = Utility::handleVersion(metadata.at("version"));
 	if (res.isErr()) return Err("Script `{}` metadata: Version cannot be parsed: {}", metadata.at("id"), *(res.err()));
@@ -133,7 +136,9 @@ geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetada
 
 	metadata["serpent-version"] = serpVerRes.unwrap();
 
-	log::debug("Script `{}` metadata: Metadata gathered.", scriptPath.filename());
+	log::info("{}", metadata);
+
+	log::debug("Script `{}` metadata: Metadata gathered.", *(scriptPath.filename()));
 
 	return Ok(ScriptMetadata::create(metadata));
 }
