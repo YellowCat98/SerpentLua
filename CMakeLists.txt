@@ -5,7 +5,7 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(SerpentLua VERSION 1.0.0)
 
-if (APPLE)
+if (NOT ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS))
 	set(ARCHS "${CMAKE_OSX_ARCHITECTURES}")
 endif()
 
