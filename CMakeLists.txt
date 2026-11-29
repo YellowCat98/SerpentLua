@@ -5,6 +5,14 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(SerpentLua VERSION 1.0.0)
 
+# get the necessary tools if running on docker because i cant run these in the github actions
+if (EXISTS "/.dockerenv")
+	execute_process(
+		COMMAND sh -c "apt-get update && apt-get install -y build-essential"
+		COMMAND_ERROR_IS_FATAL ANY
+	)
+endif()
+
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp" "src/internal/*.cpp")
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
