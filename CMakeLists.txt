@@ -34,7 +34,7 @@ endif()
 CPMAddPackage(
 	NAME luaJIT
 	GITHUB_REPOSITORY LuaJIT/LuaJIT
-	GIT_TAG 1edc3e52b67eaf6ce5f809be8e17d6862594b8bc
+	GIT_TAG b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
 	DOWNLOAD_ONLY TRUE
 )
 
@@ -45,7 +45,7 @@ add_compile_definitions(LUAJIT_ENABLE_JIT=1)
 CPMAddPackage(
     NAME luajit-cmake
     GITHUB_REPOSITORY zhaozg/luajit-cmake
-    GIT_TAG bdc1b54d0572e2cc5c3eaa5c1e818d0e0246b9d1
+    GIT_TAG f0f1650127ba9d6c0efdea49b38c21d3902030d0
 )
 
 CPMAddPackage(

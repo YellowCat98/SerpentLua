@@ -90,8 +90,6 @@ geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetada
 		if (count >= max) break;
 	}
 
-	log::info("{}", lines);
-
 	// now to PARSING
 	std::map<std::string, std::string> metadata; // turn the lines into a more readable format
 	for (auto& line : lines) {
@@ -135,8 +133,6 @@ geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetada
 	if (serpVerRes.isErr()) return Err("Plugin {}: Serpent version cannot be parsed: {}", metadata.at("id"), *(serpVerRes.err()));
 
 	metadata["serpent-version"] = serpVerRes.unwrap();
-
-	log::info("{}", metadata);
 
 	log::debug("Script `{}` metadata: Metadata gathered.", *(scriptPath.filename()));
 
