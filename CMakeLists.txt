@@ -24,13 +24,6 @@ endif()
 set(GEODE_BUNDLE_PDB ON)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-if("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
-	set(PLATFORM OS64)
-	set(DEPLOYMENT_TARGET "14.0")
-	set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0")
-	include(cmake/ios.toolchain.cmake)
-endif()
-
 CPMAddPackage(
 	NAME luaJIT
 	GITHUB_REPOSITORY LuaJIT/LuaJIT
@@ -38,6 +31,16 @@ CPMAddPackage(
 	DOWNLOAD_ONLY TRUE
 )
 
+# i hate luajit
+if(IOS AND NOT ARCHS)
+	set(ARCHS arm64)
+	set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -target arm64-apple-ios14.0")
+endif()
+if(NOT COMMAND set_xcode_property)
+	function(set_xcode_property TARGET XCODE_PROPERTY XCODE_VALUE)
+		set_property(TARGET ${TARGET} PROPERTY XCODE_ATTRIBUTE_${XCODE_PROPERTY} ${XCODE_VALUE})
+	endfunction()
+endif()
 set(LUAJIT_DIR "${luaJIT_SOURCE_DIR}")
 set(LUAJIT_DISABLE_JIT OFF CACHE BOOL "" FORCE)
 set(DISABLE_JIT OFF CACHE BOOL "" FORCE)

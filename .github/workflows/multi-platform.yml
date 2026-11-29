@@ -20,6 +20,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      - name: Get tools
+        run: |
+          apt-get update
+          apt-get install -y built-essential
+
       - uses: actions/checkout@v7
 
       - uses: geode-sdk/build-geode-mod-docker@v1
