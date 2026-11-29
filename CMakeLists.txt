@@ -5,16 +5,23 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(SerpentLua VERSION 1.0.0)
 
-if (NOT ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS))
-	set(ARCHS "${CMAKE_OSX_ARCHITECTURES}")
-endif()
-
 # get the necessary tools if running on docker because i cant run these in the github actions
 if (EXISTS "/.dockerenv")
 	execute_process(
 		COMMAND sh -c "apt-get update && apt-get install -y build-essential gcc-multilib g++-multilib libc6-dev-i386"
 		COMMAND_ERROR_IS_FATAL ANY
 	)
+
+	if (NOT ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS))
+		set(ARCHS "${CMAKE_OSX_ARCHITECTURES}")
+	endif()
+
+	if (WIN32)
+		foreach(var CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
+			string(REPLACE "\"" "" ${var} ${${var}})
+		endforeach()
+	endif()
+
 endif()
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp" "src/internal/*.cpp")
@@ -44,6 +51,7 @@ CPMAddPackage(
 )
 
 # i hate luajit
+# i feel like these two should run even when not compiling in docker (i mean who builds any platform outside docker or github actions)
 if(IOS AND NOT ARCHS)
 	set(ARCHS arm64)
 	set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -target arm64-apple-ios14.0")
