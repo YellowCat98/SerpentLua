@@ -8,7 +8,7 @@ project(SerpentLua VERSION 1.0.0)
 # get the necessary tools if running on docker because i cant run these in the github actions
 if (EXISTS "/.dockerenv")
 	execute_process(
-		COMMAND sh -c "apt-get update && apt-get install -y build-essential"
+		COMMAND sh -c "apt-get update && apt-get install -y build-essential gcc-multilib g++-multilib libc6-dev-i386"
 		COMMAND_ERROR_IS_FATAL ANY
 	)
 endif()
