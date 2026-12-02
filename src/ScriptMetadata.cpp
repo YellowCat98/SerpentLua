@@ -6,7 +6,6 @@
 #include <Geode/Geode.hpp>
 
 using namespace SerpentLua;
-using namespace SerpentLua;
 using namespace geode::prelude;
 
 std::string ScriptMetadata::getName() {

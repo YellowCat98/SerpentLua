@@ -3,7 +3,6 @@
 
 using namespace geode::prelude;
 using namespace SerpentLua;
-using namespace SerpentLua;
 
 std::string PluginMetadata::getName() {
 	return name;

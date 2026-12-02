@@ -10,7 +10,6 @@
 
 using namespace geode::prelude;
 using namespace SerpentLua;
-using namespace SerpentLua;
 
 Result<void, std::vector<std::pair<std::string, std::string>>> createDirs(const asp::fs::Path& where, const std::vector<std::string>& dirs) {
 	std::vector<std::pair<std::string, std::string>> errs;
