@@ -15,6 +15,7 @@
 - Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive
 - Internal: Reorganized code. (boy do i have to reorganize code a lot!)
 - Removed all usage of `std::filesystem::path` and replaced it with `asp::fs`.
+- API changes: Plugin entry function now takes `Plugin*, lua_State*` as parameters where the first is the plugin instance and the second is the script's lua interpreter state.
 
 ## 1.7.0
 - Script Metadata: Reorganize code.

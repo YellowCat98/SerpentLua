@@ -128,7 +128,7 @@ geode::Result<> Script::loadPlugins() {
 			}
 		}
 
-		plugin->getEntry()(this->getLuaState());
+		plugin->getEntry()(plugin, this->getLuaState());
 
 		pendingPlugins.push_back(plugin);
 	}

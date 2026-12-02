@@ -19,7 +19,7 @@ SerpentLua::ScriptMetadata* ScriptBuiltin::getMetadata(lua_State* L) {
 	return ScriptBuiltin::contexts.at(L).metadata;
 }
 
-void ScriptBuiltin::entry(lua_State* L) {
+void ScriptBuiltin::entry(Plugin* self, lua_State* L) {
 	sol::state_view state(L);
 
 	auto& ctx = ScriptBuiltin::contexts[L];
