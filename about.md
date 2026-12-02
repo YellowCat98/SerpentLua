@@ -32,19 +32,17 @@ See the next sections for more information.
   A: Scripts cannot recognize plugins that have failed to load. Check for errors in the platform console.
 
 - **Q: What is the platform console?**  
-  A: The platform console is an additional window that opens alongside GD that shows logs. It is recommended to have it on as SerpentLua logs errors.
+  A: The platform console is an additional window that opens alongside GD that shows logs. It is recommended to have it on as SerpentLua logs a lot of errors, and also because the builtin SerpentLua plugin makes use of it with the `SL.log` utilities.
 
 
 ## Notes:
 - Enabling the platform console in the Geode settings is encouraged for better error handling.
 - The SerpentLua plugin uses a separate version from SerpentLua itself.
-
-## Repositories of interest:
-- [SerpentLua Plugin Index](https://github.com/yellowcat98/serpentlua-server): The source code of the SerpentLua server.
+- macOS support doesn't exist purely because it isn't tested, this is to not risk pushing a broken mod to the Geode Index.
 
 ## Community
 - The [SerpentLua Discord server](https://discord.gg/qnPgmUVZsV) is where you can share your own scripts or ask any questions you might have.
 
 ## By installing this mod, you acknowledge:
 - That YellowCat98 **IS NOT** responsible to any harm that may be caused to your device.
-- You are responsible for any plugins or scripts you run.
+- You are responsible for any scripts you run.

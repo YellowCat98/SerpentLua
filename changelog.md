@@ -6,16 +6,15 @@
 - SL Plugin v2.0.0: Changed `SL.ScriptMetadata.plugins`'s type from an array to a table. (view examples)
 - SL Plugin v2.0.0: Removed `SL.playground.init` and made it run inside the entry function directly, no need to call it anymore.
 - SL Plugin v2.0.0: Removed `SL.ScriptMetadata.errors`
-- Plugins: Removed native plugins. All plugins are Geode mods.
-- Platform: Added support for all platforms that Geode supports.
+- Plugins: Discontinued native plugins.
+- Platform: Added 2.2091 support for Windows, Android, and iOS (macOS support is coming later!)
 - Plugin Index: Removed plugin index due to native plugins being removed.
 - API changes: added `PluginMetadata` and `ScriptMetadata` getter functions and made the variables private. (`getName`, `getID`, etc.)
 - API changes: Removed `PluginMetadata::loaded`, `ScriptMetadata::loaded`, `ScriptMetadata::nostd`.
 - Scripts: removed `--@nostd` metadata flag.
 - Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive
 - Internal: Reorganized code. (boy do i have to reorganize code a lot!)
-- Support for 2.2091.
-- Removed usage of `std::filesystem::path` and replaced it with `asp::fs`, this includes the Playground.
+- Removed all usage of `std::filesystem::path` and replaced it with `asp::fs`.
 
 ## 1.7.0
 - Script Metadata: Reorganize code.
