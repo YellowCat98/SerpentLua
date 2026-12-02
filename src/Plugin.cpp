@@ -1,6 +1,7 @@
-#include <SerpentLua.hpp>
-#include <internal/RuntimeManager.hpp>
-#include <internal/Utility.hpp>
+#include <RuntimeManager.hpp>
+#include <Utility.hpp>
+#include <Plugin.hpp>
+#include <PluginMetadata.hpp>
 
 using namespace geode::prelude;
 using namespace SerpentLua;
@@ -10,7 +11,7 @@ std::function<void(lua_State*)> Plugin::getEntry() {
 }
 
 void Plugin::setPlugin() {
-	return internal::RuntimeManager::get()->setPlugin(this);
+	return RuntimeManager::get()->setPlugin(this);
 }
 
 Result<Plugin*, std::string> Plugin::create(PluginMetadata* metadata, std::function<void(lua_State*)> entry) {

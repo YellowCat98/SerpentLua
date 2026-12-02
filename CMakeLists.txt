@@ -24,11 +24,11 @@ if (EXISTS "/.dockerenv")
 
 endif()
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp" "src/internal/*.cpp")
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
-target_include_directories(${PROJECT_NAME} PUBLIC "include" PRIVATE "include/internal")
+target_include_directories(${PROJECT_NAME} PUBLIC "include")
 
 if(PROJECT_IS_TOP_LEVEL)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE YELLOWCAT98_SERPENTLUA_EXPORTING)

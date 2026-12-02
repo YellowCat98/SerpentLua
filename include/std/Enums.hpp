@@ -1,0 +1,21 @@
+#pragma once
+
+#include <sol/sol.hpp>
+
+namespace SerpentLua::ScriptBuiltin::Enums {
+	sol::table entry(sol::state_view ts);
+
+	struct ui {
+		enum class NodeType {
+			Node, // CCNode
+			Sprite, // CCSprite
+			Button, // CCMenuItemSpriteExtra (using CCMenuItemExt::createSpriteExtra method)
+			Label, // CCLabelBMFont
+			Menu, // CCMenu
+			Alert, // FLAlertLayer
+			Notification // Notification
+		};
+
+		// pretend NotificationIcon is here too because it gets bound too
+	};
+};

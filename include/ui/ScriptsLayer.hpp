@@ -1,0 +1,67 @@
+#pragma once
+#include <Geode/Geode.hpp>
+#include <DisplayInfo.hpp>
+namespace SerpentLua::ui {
+	enum class Source {
+		Scripts,
+		Plugins
+	};
+
+	template <typename T> T sourceValue(Source source, T script, T plugin, T index) {
+		if (source == Source::Scripts) {
+			return script;
+		} else {
+			return plugin;
+		}
+	}
+
+	class ScriptsLayer : public cocos2d::CCLayer, public SetIDPopupDelegate {
+	public:
+		static ScriptsLayer* create(Source source); // whether to make it show plugins or show scripts
+		static cocos2d::CCScene* scene(Source source);
+		inline static bool pendingRestart = false; // making it static allows for when you enter the plugins ui the indicator is still there
+		static void changesMade();
+	private:
+
+		void keyBackClicked() override;
+
+		bool init(Source source);
+
+		void setupScriptsList();
+
+		void loadPage(int page);
+		void refreshWith(cocos2d::CCArray* array);
+
+		GJListLayer* m_scriptsListLayer;
+		
+		CCMenuItemSpriteExtra* nextBtn;
+		CCMenuItemSpriteExtra* backBtn;
+		// these buttons are needed here so that we can change their opacity in loadPage
+		void callbackMovePage(cocos2d::CCObject*);
+
+		cocos2d::CCMenu* infoMenu;
+		cocos2d::CCLabelBMFont* infoLabel; // shows info about what page it is, how many pages, and how many items
+	
+		void importPlugin(cocos2d::CCObject*);
+
+		void startImport(asp::fs::Path path, asp::fs::Path dest);
+
+		int currentPage;
+		int itemsPerPage;
+		int totalPages;
+		int totalItems;
+
+		Source source;
+
+		cocos2d::CCSize winSize;
+		std::vector<std::pair<std::string, DisplayInfo>> scripts;
+		std::unordered_map<std::string, std::string> nameCache; // caches the plugins and scripts names so we can use them in the comparator without having to use runtimemanager to look up
+
+		void pendingRestartListener(float dt);
+		cocos2d::CCSprite* pendingRestartIndicator;
+
+		geode::LoadingSpinner* spinner;
+
+		void setIDPopupClosed(SetIDPopup* popup, int num) override;
+	};
+}

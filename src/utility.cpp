@@ -1,7 +1,5 @@
-#include <internal/Utility.hpp>
-#include <libs/picosha2/picosha2.h>
-
-using namespace SerpentLua::internal;
+#include <Utility.hpp>
+using namespace SerpentLua;
 using namespace geode::prelude;
 
 bool Utility::versionInfoCompare(const geode::VersionInfo& first, const geode::VersionInfo& second) {
@@ -16,12 +14,6 @@ geode::Result<std::string, std::string> Utility::handleVersion(const std::string
     if (res.isErr()) return Err(*(res.err()));
 
     return Ok(res.unwrap().toVString());
-}
-
-std::string Utility::sha256(std::vector<uint8_t> data) {
-	std::vector<uint8_t> hashVec(picosha2::k_digest_size);
-	picosha2::hash256(data.begin(), data.end(), hashVec);
-	return picosha2::bytes_to_hex_string(hashVec.begin(), hashVec.end());
 }
 
 std::pair<std::string, std::string> Utility::parseMetadataEntry(std::string line) {

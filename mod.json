@@ -17,11 +17,6 @@
 		"source": "https://github.com/YellowCat98/SerpentLua",
 		"community": "https://discord.com/invite/qnPgmUVZsV"
 	},
-	"api": {
-		"include": [
-			"include/SerpentLua.hpp"
-		]
-	},
 	"resources": {
 		"sprites": [
 			"resources/sprites/*.png"

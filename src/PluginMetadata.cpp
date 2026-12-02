@@ -1,9 +1,9 @@
-#include <SerpentLua.hpp>
-#include <internal/Utility.hpp>
+#include <PluginMetadata.hpp>
+#include <Utility.hpp>
 
 using namespace geode::prelude;
 using namespace SerpentLua;
-using namespace SerpentLua::internal;
+using namespace SerpentLua;
 
 std::string PluginMetadata::getName() {
 	return name;

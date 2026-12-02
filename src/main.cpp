@@ -1,14 +1,15 @@
 #include <Geode/Geode.hpp>
-#include <SerpentLua.hpp>
-#include <internal/StartupOperations.hpp>
-#include <internal/SettingsIdk.hpp>
-#include <internal/ui/ScriptsLayer.hpp>
-#include <internal/std/PluginEntry.hpp>
+#include <Globals.hpp>
+#include <StartupOperations.hpp>
+#include <SettingsIdk.hpp>
+#include <ui/ScriptsLayer.hpp>
+#include <std/PluginEntry.hpp>
 #include <Geode/utils/async.hpp>
 #include <arc/prelude.hpp>
+#include <asp/fs.hpp>
 
 using namespace geode::prelude;
-using namespace SerpentLua::internal;
+using namespace SerpentLua;
 using namespace SerpentLua;
 
 Result<void, std::vector<std::pair<std::string, std::string>>> createDirs(const asp::fs::Path& where, const std::vector<std::string>& dirs) {
@@ -71,7 +72,7 @@ $on_mod(Loaded) {
 		geode::queueInMainThread([]() {
 			log::info("All plugins loaded! Now loading scripts...");
 			
-			SerpentLua::internal::StartupOperations::loadScripts();
+			SerpentLua::StartupOperations::loadScripts();
 		});
 	});
 }

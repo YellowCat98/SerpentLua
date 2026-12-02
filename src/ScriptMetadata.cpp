@@ -1,10 +1,12 @@
-#include <SerpentLua.hpp>
-#include <internal/Utility.hpp>
-#include <internal/RuntimeManager.hpp>
+#include <ScriptMetadata.hpp>
+#include <Utility.hpp>
+#include <RuntimeManager.hpp>
+#include <asp/fs.hpp>
+#include <asp/iter.hpp>
 #include <Geode/Geode.hpp>
 
 using namespace SerpentLua;
-using namespace SerpentLua::internal;
+using namespace SerpentLua;
 using namespace geode::prelude;
 
 std::string ScriptMetadata::getName() {
@@ -66,11 +68,11 @@ void SerpentLua::ScriptMetadata::setPlugins() {
 }
 
 geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetadata::getScriptByID(const std::string& id) {
-	return SerpentLua::internal::RuntimeManager::get()->getScriptByID(id);
+	return SerpentLua::RuntimeManager::get()->getScriptByID(id);
 }
 
 SerpentLua::ScriptMetadata* SerpentLua::ScriptMetadata::getScriptByState(lua_State* L) {
-	return SerpentLua::internal::RuntimeManager::get()->getScriptByState(L);
+	return SerpentLua::RuntimeManager::get()->getScriptByState(L);
 }
 
 geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetadata::createFromScript(const asp::fs::Path& scriptPath) {
