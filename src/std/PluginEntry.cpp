@@ -58,10 +58,6 @@ Result<> ScriptBuiltin::initPlugin() {
 		return fmt::format("Unable to get builtin plugin metadata `name` property: {}", err);
 	}));
 
-	GEODE_UNWRAP_INTO(auto developer, md["developer"].asString().mapErr([](auto const& err) {
-		return fmt::format("Unable to get builtin plugin metadata `developer` property: {}", err);
-	}));
-
 	GEODE_UNWRAP_INTO(auto id, md["id"].asString().mapErr([](auto const& err) {
 		return fmt::format("Unable to get builtin plugin metadata `id` property: {}", err);
 	}));
@@ -70,21 +66,14 @@ Result<> ScriptBuiltin::initPlugin() {
 		return fmt::format("Unable to get builtin plugin metadata `version` property: {}", err);
 	}));
 
-	GEODE_UNWRAP_INTO(auto serpentVersion, md["serpent-version"].asString().mapErr([](auto const& err) {
-		return fmt::format("Unable to get builtin plugin metadata `serpent-version` property: {}", err);
-	}));
-
-	auto metadata = SerpentLua::PluginMetadata::create({
-		{"name", name},
-		{"developer", developer},
-		{"id", id},
-		{"version", version},
-		{"serpent-version", serpentVersion}
-	});
-	auto res = SerpentLua::Plugin::create(metadata, &ScriptBuiltin::entry);
-	if (res.isErr()) return Err("{}", res.err().value());
-
-	ScriptBuiltin::plugin = res.unwrap();
+	ScriptBuiltin::plugin = SerpentLua::Plugin::create(
+		{
+			{"name", name},
+			{"id", id},
+			{"version", version},
+		},
+		Mod::get(), &ScriptBuiltin::entry
+	);
 
 	ScriptBuiltin::plugin->setPlugin();
 

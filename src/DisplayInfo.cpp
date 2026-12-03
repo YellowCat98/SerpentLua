@@ -18,15 +18,11 @@ DisplayInfo DisplayInfo::createFromScript(void* script, bool isScript) {
 
 		info.internal = theScript;
 	} else {
-		auto thePlugin = static_cast<PluginMetadata*>(script);
+		auto thePlugin = static_cast<Plugin*>(script);
 
 		info.name = thePlugin->getName();
 		info.id = thePlugin->getID();
-		info.developer = thePlugin->getDeveloper();
 		info.version = thePlugin->getVersion();
-		info.serpentVersion = thePlugin->getSerpentVersion();
-
-		info.loaded = thePlugin->isLoaded();
 
 		info.internal = thePlugin;
 	}

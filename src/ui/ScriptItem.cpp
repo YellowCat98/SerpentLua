@@ -1,5 +1,5 @@
-#include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <ui/ScriptItem.hpp>
+#include <Geode/ui/GeodeUI.hpp>
 
 using namespace geode::prelude;
 using namespace SerpentLua::ui;
@@ -56,7 +56,20 @@ bool ScriptItem::init(const DisplayInfo& theMetadata, std::function<void(CCMenuI
 	devContainer->ignoreAnchorPointForPosition(false);
 	devContainer->setAnchorPoint({0.0f, 0.0f});
 
-	dev = CCLabelBMFont::create(metadata.developer.c_str(), "goldFont.fnt");
+	dev = CCMenuItemExt::createSpriteExtra(
+		CCLabelBMFont::create(
+			source == Source::Plugins
+				? fmt::format("From {}", std::get<Plugin*>(metadata.internal)->getMod()->getName()).c_str()
+				: metadata.developer.c_str(), "goldFont.fnt"),
+		[this, source](CCMenuItemSpriteExtra*) {
+			if (source == Source::Scripts) {
+				FLAlertLayer::create("cuhhhh", "<cy>cuhhhhh</c>", "cuhhhhh")->show(); // easter egg you can only get to this point through devtools
+				return;
+			}
+			openInfoPopup(std::get<Plugin*>(metadata.internal)->getMod());
+		}
+	);
+	if (source == Source::Scripts) dev->setEnabled(false);
 
 	devContainer->addChild(dev);
 

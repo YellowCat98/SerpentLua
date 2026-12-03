@@ -9,15 +9,10 @@ RuntimeManager* RuntimeManager::get() {
 	return instance;
 }
 
-Result<SerpentLua::Plugin*, std::string> RuntimeManager::getLoadedPluginByID(const std::string& id) {
-	if (!loadedPlugins.contains(id)) {
+Result<SerpentLua::Plugin*, std::string> RuntimeManager::getPluginByID(const std::string& id) {
+	if (!plugins.contains(id)) {
 		return Err("Plugin Getter: Loaded plugin {} does not exist.", id);
 	}
-	return Ok(loadedPlugins[id]);
-}
-
-Result<SerpentLua::PluginMetadata*, std::string> RuntimeManager::getPluginByID(const std::string& id) {
-	if (!plugins.contains(id)) return Err("Plugin Getter: Plugin {} does not exist", id);
 	return Ok(plugins[id]);
 }
 
@@ -30,9 +25,8 @@ void RuntimeManager::setScript(ScriptMetadata* script) {
 }
 
 void RuntimeManager::setPlugin(Plugin* plugin) {
-	auto id = plugin->metadata->getID();
-	plugins.insert({id, plugin->metadata});
-	loadedPlugins.insert({id, plugin});
+	auto id = plugin->getID();
+	plugins.insert({id, plugin});
 }
 
 Result<Script*, std::string> RuntimeManager::getLoadedScriptByID(const std::string& id) {
@@ -76,11 +70,7 @@ std::map<std::string, SerpentLua::ScriptMetadata*> RuntimeManager::getAllScripts
 	return scripts;
 }
 
-std::map<std::string, SerpentLua::Plugin*> RuntimeManager::getAllLoadedPlugins() {
-	return loadedPlugins;
-}
-
-std::map<std::string, SerpentLua::PluginMetadata*> RuntimeManager::getAllPlugins() {
+std::map<std::string, SerpentLua::Plugin*> RuntimeManager::getAllPlugins() {
 	return plugins;
 }
 
@@ -98,13 +88,7 @@ void RuntimeManager::addScriptError(const std::string& id, std::string error) {
 
 void RuntimeManager::removeLoadedScript(Script* script) {
 	auto id = script->getMetadata()->getID();
-	if (loadedPlugins.contains(script->getMetadata()->getID())) loadedPlugins.erase(id);
+	if (loadedScripts.contains(script->getMetadata()->getID())) loadedScripts.erase(id);
 	if (script->getLuaState()) lua_close(script->getLuaState());
 	delete script;
-}
-
-void RuntimeManager::removeLoadedPlugin(Plugin* plugin) {
-	auto id = plugin->metadata->getID();
-	if (loadedPlugins.contains(id)) loadedPlugins.erase(id);
-	delete plugin;
 }

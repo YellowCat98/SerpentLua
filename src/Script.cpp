@@ -103,7 +103,7 @@ lua_State* Script::createState() {
 
 geode::Result<> Script::loadPlugins() {
 	for (const auto& [pluginID, versionString] : this->metadata->getPlugins()) {
-		auto pluginRes = RuntimeManager::get()->getLoadedPluginByID(pluginID);
+		auto pluginRes = RuntimeManager::get()->getPluginByID(pluginID);
 		if (pluginRes.isErr()) {
 			auto err = Err("Script `{}` plugin loading: Plugin getter returned an error:\n\n{}\n\nWill terminate for the rest of this session.", this->metadata->getID(), pluginRes.err().value());
 			RuntimeManager::get()->removeLoadedScript(this);
@@ -120,9 +120,9 @@ geode::Result<> Script::loadPlugins() {
 			}
 			auto version = versionRes.unwrap();
 
-			auto pluginVersion = VersionInfo::parse(plugin->metadata->getVersion()).unwrap(); // this cant return err because we already checked when we loaded it
+			auto pluginVersion = VersionInfo::parse(plugin->getVersion()).unwrap(); // this cant return err because we already checked when we loaded it
 			if (!Utility::versionInfoCompare(version, pluginVersion)) {
-				auto err = Err("Script `{}` plugin loading: The script depends on version {} for plugin {} but you have version {}", this->metadata->getID(), versionString, pluginID, plugin->metadata->getVersion());
+				auto err = Err("Script `{}` plugin loading: The script depends on version {} for plugin {} but you have version {}", this->metadata->getID(), versionString, pluginID, plugin->getVersion());
 				RuntimeManager::get()->removeLoadedScript(this);
 				return err;
 			}

@@ -63,7 +63,7 @@ sol::table ScriptBuiltin::Metadata::entry(sol::state_view state) {
 		}
 	);
 
-	auto _PluginMetadata = table.new_usertype<SerpentLua::PluginMetadata>("PluginMetadata", sol::no_constructor);
+	auto _PluginMetadata = table.new_usertype<SerpentLua::Plugin>("PluginMetadata", sol::no_constructor);
 
 	_PluginMetadata["getByID"] = [](sol::this_state ts, const std::string& id) -> sol::object {
 		sol::state_view lua(ts);
@@ -76,29 +76,18 @@ sol::table ScriptBuiltin::Metadata::entry(sol::state_view state) {
 	};
 
 	_PluginMetadata["name"] = sol::property(
-		[](PluginMetadata& self) -> std::string {
+		[](Plugin& self) -> std::string {
 			return self.getName();
 		}
 	);
 	_PluginMetadata["id"] = sol::property(
-		[](PluginMetadata& self) -> std::string {
+		[](Plugin& self) -> std::string {
 			return self.getID();
 		}
 	);
 	_PluginMetadata["version"] = sol::property(
-		[](PluginMetadata& self) -> std::string {
+		[](Plugin& self) -> std::string {
 			return self.getVersion();
-		}
-	);
-	_PluginMetadata["serpentVersion"] = sol::property(
-		[](PluginMetadata& self) -> std::string {
-			return self.getSerpentVersion();
-		}
-	);
-
-	_PluginMetadata["developer"] = sol::property(
-		[](PluginMetadata& self) -> std::string {
-			return self.getDeveloper();
 		}
 	);
 

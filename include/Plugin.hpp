@@ -1,18 +1,27 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
-#include <PluginMetadata.hpp>
 
 namespace SerpentLua {
 	class Plugin final {
 	public:
-		static geode::Result<Plugin*, std::string> create(PluginMetadata* metadata, std::function<void(Plugin*, lua_State*)> entry);
+		static Plugin* create(std::unordered_map<std::string, std::string> metadata, geode::Mod* mod, std::function<void(Plugin*, lua_State*)> entry);
 		std::function<void(Plugin*, lua_State*)> getEntry();
+
+		std::string getName();
+		std::string getID();
+		std::string getVersion();
+		geode::Mod* getMod();
 
 		void setPlugin();
 		int loadCount;
-		PluginMetadata* metadata;
 	private:
 		std::function<void(Plugin*, lua_State*)> entry;
+
+		std::string name;
+		std::string id;
+		std::string version;
+
+		geode::Mod* mod;
 	};
 }

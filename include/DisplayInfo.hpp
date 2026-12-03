@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ScriptMetadata.hpp>
-#include <PluginMetadata.hpp>
+#include <Plugin.hpp>
 
 namespace SerpentLua {
 	// this is mainly just universal metadata
@@ -16,9 +16,8 @@ namespace SerpentLua {
 		std::string description;
 
 		std::string path;
-		bool loaded;
 		bool script;
 
-		std::variant<ScriptMetadata*, PluginMetadata*> internal; // represents the ScriptMetadata or PluginMetadata
+		std::variant<ScriptMetadata*, Plugin*> internal; // represents the ScriptMetadata or PluginMetadata
 	};
 }
