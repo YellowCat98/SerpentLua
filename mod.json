@@ -44,5 +44,10 @@
 			"default": false,
 			"requires-restart": false
 		}
+	},
+	"api": {
+		"include": ["include/api/*.hpp"],
+		"strip_include_prefix": "include/api",
+		"cmake": ["cmake/SerpentLua/*.cmake"]
 	}
 }
