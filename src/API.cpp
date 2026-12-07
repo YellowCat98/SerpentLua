@@ -2,6 +2,7 @@
 #include <api/SerpentLua.hpp>
 #include <Plugin.hpp>
 #include <RuntimeManager.hpp>
+#include <Globals.hpp>
 
 using namespace SerpentLua;
 
@@ -31,4 +32,12 @@ int api::Plugin::getLoadCount(const std::string& id) {
         return plugin->getLoadCount();
     }
     return -1;
+}
+
+void api::Plugin::needsToInit(geode::Mod* mod) {
+    SerpentLua::globals::pluginsYetToLoad.push_back(mod);
+}
+
+void api::Plugin::initDone(geode::Mod* mod) {
+    std::erase(SerpentLua::globals::pluginsYetToLoad, mod);
 }

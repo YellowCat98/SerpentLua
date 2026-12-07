@@ -45,5 +45,19 @@ namespace SerpentLua::api {
          * @returns int The number of scripts that use the plugin. Will return -1 if the plugin doesn't exist at all.
         */
         GEODE_EVENT_EXPORT_MEMBER_STATIC(int, getLoadCount, (const std::string& id), (id));
+
+        /**
+         * @brief Marks a Mod that it needs to initialize plugins.
+         * 
+         * @param mod The mod. Should be Mod::get() most of the time.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(void, needsToInit, (geode::Mod* mod), (mod));
+
+        /**
+         * @brief Marks a Mod as finished creating all of its plugins.
+         *
+         * @param mod The mod. Should be Mod::get() most of the time.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(void, initDone, (geode::Mod* mod), (mod));
     };
 }

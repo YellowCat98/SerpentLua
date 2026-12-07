@@ -59,10 +59,6 @@ $on_mod(Loaded) {
 		return;
 	}
 
-	for (const auto mod : getDependants()) {
-		SerpentLua::globals::pluginsYetToLoad.push_back(mod->getID());
-	}
-
 	log::info("Waiting for plugins to load...");
 
 	async::spawn([]() -> arc::Future<> {
