@@ -24,7 +24,7 @@ endif()
 set(GEODE_BUNDLE_PDB ON)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-include(cmake/SerpentLua/SerpentLua.cmake)
+include(cmake/DependencyMain.cmake)
 
 CPMAddPackage(
 	NAME sol2

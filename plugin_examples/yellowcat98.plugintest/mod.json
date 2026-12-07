@@ -1,0 +1,21 @@
+{
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "yellowcat98.serpentlua-plugin-test",
+	"name": "SerpentLua Plugin Test",
+	"version": "v2.0.0",
+	"developer": "YellowCat98",
+	"description": "the",
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3",
+		"yellowcat98.serpentlua": {
+			"version": ">=2.0.0",
+			"required": false
+		}
+	}
+}
