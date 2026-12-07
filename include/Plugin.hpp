@@ -5,9 +5,9 @@
 namespace SerpentLua {
 	class Plugin final {
 	public:
-		static Plugin* create(std::unordered_map<std::string, std::string> metadata, geode::Mod* mod, std::function<void(Plugin*, lua_State*)> entry);
+		static Plugin* create(std::unordered_map<std::string, std::string> metadata, geode::Mod* mod, std::function<void(lua_State*)> entry);
 
-		std::function<void(Plugin*, lua_State*)> getEntry();
+		std::function<void(lua_State*)> getEntry();
 		std::string getName();
 		std::string getID();
 		std::string getVersion();
@@ -18,7 +18,7 @@ namespace SerpentLua {
 
 		int loadCount;
 	private:
-		std::function<void(Plugin*, lua_State*)> entry;
+		std::function<void(lua_State*)> entry;
 
 		std::string name;
 		std::string id;

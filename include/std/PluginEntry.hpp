@@ -4,7 +4,7 @@
 #include <Plugin.hpp>
 
 namespace SerpentLua::ScriptBuiltin {
-	void entry(Plugin* self, lua_State* L);
+	void entry(lua_State* L);
 
 	inline SerpentLua::Plugin* plugin = nullptr;
 

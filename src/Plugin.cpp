@@ -5,7 +5,7 @@
 using namespace geode::prelude;
 using namespace SerpentLua;
 
-std::function<void(Plugin*, lua_State*)> Plugin::getEntry() {
+std::function<void(lua_State*)> Plugin::getEntry() {
 	return entry;
 }
 
@@ -33,7 +33,7 @@ void Plugin::setPlugin() {
 	return RuntimeManager::get()->setPlugin(this);
 }
 
-Plugin* Plugin::create(std::unordered_map<std::string, std::string> metadata, Mod* mod, std::function<void(Plugin*, lua_State*)> entry) {
+Plugin* Plugin::create(std::unordered_map<std::string, std::string> metadata, Mod* mod, std::function<void(lua_State*)> entry) {
 	if (!(metadata.contains("name") && metadata.contains("id") && metadata.contains("version"))) return nullptr;
 	log::info("Plugin {}: initialized by mod {}", metadata.at("id"), mod->getID());
 	auto ret = new Plugin();
