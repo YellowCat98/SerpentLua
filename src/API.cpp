@@ -41,3 +41,57 @@ void api::Plugin::needsToInit(geode::Mod* mod) {
 void api::Plugin::initDone(geode::Mod* mod) {
     std::erase(SerpentLua::globals::pluginsYetToLoad, mod);
 }
+
+lua_State* api::Script::getLuaState(const std::string& id) {
+    for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
+        if (script.second->getMetadata()->getID() == id) return script.second->getLuaState();
+    }
+    return nullptr;
+}
+
+std::string api::Script::getID(lua_State* state) {
+    for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
+        if (script.second->getLuaState() == state) return script.second->getMetadata()->getID();
+    }
+    return "";
+}
+
+std::string api::Script::getName(const std::string& id) {
+    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+        return script->getName();
+    }
+
+    return "";
+}
+
+std::string api::Script::getDeveloper(const std::string& id) {
+    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+        return script->getDeveloper();
+    }
+
+    return "";
+}
+
+std::string api::Script::getVersion(const std::string& id) {
+    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+        return script->getVersion();
+    }
+
+    return "";
+}
+
+std::string api::Script::getSerpentVersion(const std::string& id) {
+    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+        return script->getSerpentVersion();
+    }
+
+    return "";
+}
+
+std::string api::Script::getPath(const std::string& id) {
+    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+        return script->getPath();
+    }
+
+    return "";
+}

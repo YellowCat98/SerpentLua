@@ -60,4 +60,55 @@ namespace SerpentLua::api {
         */
         GEODE_EVENT_EXPORT_MEMBER_STATIC(void, initDone, (geode::Mod* mod), (mod));
     };
+
+    struct Script {
+        /**
+         * @brief Gets a script's lua state through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(lua_State*, getLuaState, (const std::string& id), (id));
+
+        /**
+         * @brief Gets a script's ID through lua state.
+         *
+         * @param id The script's lua state.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getID, (lua_State* state), (state));
+
+        /**
+         * @brief Gets a script's name through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getName, (const std::string& id), (id));
+
+        /**
+         * @brief Gets a script's developer through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getDeveloper, (const std::string& id), (id));
+
+        /**
+         * @brief Gets a script's version through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getVersion, (const std::string& id), (id));
+
+        /**
+         * @brief Gets the version of SerpentLua that a script depends on through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getSerpentVersion, (const std::string& id), (id));
+
+        /**
+         * @brief Gets a script's path through ID.
+         *
+         * @param id The script's ID.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getPath, (const std::string& id), (id));
+    };
 }
