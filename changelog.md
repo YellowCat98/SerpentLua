@@ -4,18 +4,21 @@
 - Lua: Switched to LuaJIT 2.1
 - Internal: Removed `ScriptMetadata::plugins` and renamed `ScriptMetadata::pluginsNEW` to `ScriptMetadata::plugins`
 - SL Plugin v2.0.0: Changed `SL.ScriptMetadata.plugins`'s type from an array to a table. (view examples)
-- SL Plugin v2.0.0: Removed `SL.playground.init` and made it run inside the entry function directly, no need to call it anymore.
-- SL Plugin v2.0.0: Removed `SL.ScriptMetadata.errors`
+- SL Plugin v2.0.0: Removed `SL.playground.init`, no need to call it now.
+- SL Plugin v2.0.0: Removed `SL.ScriptMetadata.errors`.
 - Plugins: Discontinued native plugins.
 - Platform: Added 2.2091 support for Windows, Android, and iOS (macOS support is coming later!)
 - Plugin Index: Removed plugin index due to native plugins being removed.
 - API changes: added `PluginMetadata` and `ScriptMetadata` getter functions and made the variables private. (`getName`, `getID`, etc.)
 - API changes: Removed `PluginMetadata::loaded`, `ScriptMetadata::loaded`, `ScriptMetadata::nostd`.
 - Scripts: removed `--@nostd` metadata flag.
-- Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive
+- Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive.
 - Internal: Reorganized code. (boy do i have to reorganize code a lot!)
 - Removed all usage of `std::filesystem::path` and replaced it with `asp::fs`.
 - API changes: Plugin entry function now takes `Plugin*, lua_State*` as parameters where the first is the plugin instance and the second is the script's lua interpreter state.
+- Misc: Rewritten open scripts button in the settings menu to use Geode's official tools. (the old implementation WAS working but it broke in geode v6 probably due to breaking changes and it cost less to just rewrite it)
+- Plugins: Removed `PluginMetadata` and placed its contents in `Plugin`.
+- Plugins: Removed all metadata keys except `name`, `id`, and `version`.
 
 ## 1.7.0
 - Script Metadata: Reorganize code.

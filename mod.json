@@ -32,8 +32,10 @@
 	},
 	"settings": {
 		"open-scripts-btn": {
-			"type": "custom:open-scripts-btn",
-			"name": "Open scripts buttons"
+			"type": "button",
+			"buttons": {
+				"open-scripts": "Open scripts folder"
+			}
 		},
 		"overwrite": {
 			"name": "Skip Overwrite Confirmation",

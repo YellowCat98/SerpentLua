@@ -1,7 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Globals.hpp>
 #include <StartupOperations.hpp>
-#include <SettingsIdk.hpp>
 #include <ui/ScriptsLayer.hpp>
 #include <std/PluginEntry.hpp>
 #include <Geode/utils/async.hpp>
@@ -38,7 +37,10 @@ $on_mod(Loaded) {
 	log::info("SerpentLua loaded!");
 	log::info("Running Lua version: {}", LUA_VERSION);
 
-	(void)Mod::get()->registerCustomSettingType("open-scripts-btn", &OpenScriptsSettingV3::parse);
+	geode::ButtonSettingPressedEventV3(Mod::get(), "open-scripts-btn").listen([] (auto buttonKey) {
+		if (buttonKey == "open-scripts") utils::file::openFolder(Mod::get()->getConfigDir() / "scripts");
+		// this if statement isnt needed but hey what if i want to add another button
+	}).leak();
 
 	auto configDir = Mod::get()->getConfigDir();
 	
