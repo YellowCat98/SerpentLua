@@ -25,6 +25,10 @@ Mod* Plugin::getMod() {
 	return mod;
 }
 
+int Plugin::getLoadCount() {
+	return loadCount;
+}
+
 void Plugin::setPlugin() {
 	return RuntimeManager::get()->setPlugin(this);
 }

@@ -122,15 +122,17 @@ bool ScriptItem::init(const DisplayInfo& theMetadata, std::function<void(CCMenuI
 
 	if (this->source == Source::Plugins) viewBtn->setVisible(false);
 
+	std::vector<std::string> errors;
+	if (std::holds_alternative<ScriptMetadata*>(metadata.internal)) errors = std::get<ScriptMetadata*>(metadata.internal)->getErrors();
+
 	// @geode-ignore(unknown-resource)
-	auto errorBtn = CCMenuItemExt::createSpriteExtraWithFrameName("geode.loader/info-alert.png", 1.5f, [this](CCMenuItemSpriteExtra*) {
-		std::string errorString = fmt::format("{}", fmt::join(std::get<ScriptMetadata*>(metadata.internal)->getErrors(), "\n"));
+	auto errorBtn = CCMenuItemExt::createSpriteExtraWithFrameName("geode.loader/info-alert.png", 1.5f, [this, errors](CCMenuItemSpriteExtra*) {
+		std::string errorString = fmt::format("{}", fmt::join(errors, "\n"));
 		MDPopup::create("Errors", errorString, "OK")->show();
 	});
 	errorBtn->setID("error-button");
 
-	if (this->source != Source::Scripts) errorBtn->setVisible(false);
-	else if (std::get<ScriptMetadata*>(metadata.internal)->getErrors().empty()) errorBtn->setVisible(false);
+	errorBtn->setVisible(!errors.empty());
 
 	viewMenu->addChild(errorBtn);
 
