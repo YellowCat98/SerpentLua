@@ -5,7 +5,6 @@
 
 using namespace geode::prelude;
 using namespace SerpentLua;
-using namespace SerpentLua;
 
 class $modify(SerpentLuaMenuLayer, MenuLayer) {
 	bool init() {
