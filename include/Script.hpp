@@ -7,7 +7,7 @@ namespace SerpentLua {
 	class Script {
 	public:
 		static geode::Result<Script*, std::string> create(ScriptMetadata* metadata);
-		static geode::Result<Script*, std::string> getLoadedScript(const std::string& id);
+		static Script* getScript(const std::string& id);
 		ScriptMetadata* getMetadata();
 		lua_State* getLuaState();
 		lua_State* createState();

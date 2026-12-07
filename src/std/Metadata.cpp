@@ -16,9 +16,9 @@ sol::table ScriptBuiltin::Metadata::entry(sol::state_view state) {
 
 		auto result = SerpentLua::ScriptMetadata::getScriptByID(id);
 
-		if (result.isErr()) return sol::lua_nil;
+		if (!result) return sol::lua_nil;
 
-		return sol::make_object(lua, result.unwrap());
+		return sol::make_object(lua, result);
 	};
 
 	_ScriptMetadata["get"] = [](sol::this_state ts) -> sol::object {
@@ -68,11 +68,11 @@ sol::table ScriptBuiltin::Metadata::entry(sol::state_view state) {
 	_PluginMetadata["getByID"] = [](sol::this_state ts, const std::string& id) -> sol::object {
 		sol::state_view lua(ts);
 
-		auto res = RuntimeManager::get()->getPluginByID(id);
+		auto plugin = RuntimeManager::get()->getPluginByID(id);
 
-		if (res.isErr()) return sol::lua_nil;
+		if (!plugin) return sol::lua_nil;
 
-		return sol::make_object(lua, res.unwrap());
+		return sol::make_object(lua, plugin);
 	};
 
 	_PluginMetadata["name"] = sol::property(

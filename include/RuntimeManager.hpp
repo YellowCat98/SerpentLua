@@ -9,12 +9,12 @@ namespace SerpentLua {
 	class RuntimeManager {
 	public:
 		static RuntimeManager* get();
-		geode::Result<Script*, std::string> getLoadedScriptByID(const std::string& id); // Script::getLoadedScriptByID();
-		geode::Result<ScriptMetadata*, std::string> getScriptByID(const std::string& id); // ScriptMetadata::getScriptByID();
+		Script* getLoadedScriptByID(const std::string& id); // Script::getLoadedScriptByID();
+		ScriptMetadata* getScriptByID(const std::string& id); // ScriptMetadata::getScriptByID();
 		ScriptMetadata* getScriptByState(lua_State* L); // ScriptMetadata::getScriptByState();
 		Script* getLoadedScriptByState(lua_State* L);
 
-		geode::Result<Plugin*, std::string> getPluginByID(const std::string& id);
+		Plugin* getPluginByID(const std::string& id);
 
 		void setLoadedScript(Script* script);
 		void setScript(ScriptMetadata* script);

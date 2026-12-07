@@ -66,7 +66,7 @@ void SerpentLua::ScriptMetadata::setPlugins() {
 	this->plugins = pluginIDs;
 }
 
-geode::Result<SerpentLua::ScriptMetadata*, std::string> SerpentLua::ScriptMetadata::getScriptByID(const std::string& id) {
+SerpentLua::ScriptMetadata* SerpentLua::ScriptMetadata::getScriptByID(const std::string& id) {
 	return SerpentLua::RuntimeManager::get()->getScriptByID(id);
 }
 

@@ -9,11 +9,11 @@ RuntimeManager* RuntimeManager::get() {
 	return instance;
 }
 
-Result<SerpentLua::Plugin*, std::string> RuntimeManager::getPluginByID(const std::string& id) {
+Plugin* RuntimeManager::getPluginByID(const std::string& id) {
 	if (!plugins.contains(id)) {
-		return Err("Plugin Getter: Loaded plugin {} does not exist.", id);
+		return nullptr;
 	}
-	return Ok(plugins[id]);
+	return plugins[id];
 }
 
 void RuntimeManager::setLoadedScript(Script* script) {
@@ -29,17 +29,15 @@ void RuntimeManager::setPlugin(Plugin* plugin) {
 	plugins.insert({id, plugin});
 }
 
-Result<Script*, std::string> RuntimeManager::getLoadedScriptByID(const std::string& id) {
-	if (!loadedScripts.contains(id)) {
-		if (scripts.contains(id)) return Err("Loaded Script Getter: Cannot retrieve script {} as it failed exeuction.", id);
-		return Err("Script Getter: Script {} does not exist.", id);
-	}
-	return Ok(loadedScripts[id]);
+Script* RuntimeManager::getLoadedScriptByID(const std::string& id) {
+	if (!loadedScripts.contains(id)) return nullptr;
+	
+	return loadedScripts[id];
 }
 
-Result<SerpentLua::ScriptMetadata*, std::string> RuntimeManager::getScriptByID(const std::string& id) {
-	if (!scripts.contains(id)) return Err("Script Getter: Script {} does not exist.", id);
-	return Ok(scripts[id]);
+SerpentLua::ScriptMetadata* RuntimeManager::getScriptByID(const std::string& id) {
+	if (!scripts.contains(id)) return nullptr;
+	return scripts[id];
 }
 
 Script* RuntimeManager::getLoadedScriptByState(lua_State* L) {

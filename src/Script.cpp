@@ -103,13 +103,12 @@ lua_State* Script::createState() {
 
 geode::Result<> Script::loadPlugins() {
 	for (const auto& [pluginID, versionString] : this->metadata->getPlugins()) {
-		auto pluginRes = RuntimeManager::get()->getPluginByID(pluginID);
-		if (pluginRes.isErr()) {
-			auto err = Err("Script `{}` plugin loading: Plugin getter returned an error:\n\n{}\n\nWill terminate for the rest of this session.", this->metadata->getID(), pluginRes.err().value());
+		auto plugin = RuntimeManager::get()->getPluginByID(pluginID);
+		if (!plugin) {
+			auto err = Err("Script `{}` plugin loading: Plugin getter could not find plugin `{}`.\n\nWill terminate for the rest of this session.", this->metadata->getID(), pluginID);
 			RuntimeManager::get()->removeLoadedScript(this);
 			return err;
 		}
-		auto plugin = pluginRes.unwrap();
 
 		if (versionString != "*") {
 			auto versionRes = VersionInfo::parse(versionString);
@@ -154,7 +153,7 @@ void Script::commitLoadedPlugins() {
 	}
 }
 
-geode::Result<Script*, std::string> Script::getLoadedScript(const std::string& id) {
+Script* Script::getScript(const std::string& id) {
 	return SerpentLua::RuntimeManager::get()->getLoadedScriptByID(id);
 }
 

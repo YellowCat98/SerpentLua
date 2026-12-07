@@ -7,12 +7,43 @@
 #define MY_MOD_ID "yellowcat98.serpentlua"
 
 namespace SerpentLua::api {
-    /**
-     * @brief Creates a plugin and registers it within SerpentLua's plugin manager.
-     *
-     * @param metadata The metadata for the plugin, must have the three keys: `name`, `id`, and `version`.
-     * @param mod The mod that is creating the plugin, this should normally be Mod::get()
-     * @param entry The function that gets called after a script's Lua state is initialized. This function should bind or set the states for the script.
-    */
-    GEODE_EVENT_EXPORT(void, createPlugin, (std::unordered_map<std::string, std::string> metadata, geode::Mod* mod, std::function<void(lua_State*)> entry), (metadata, mod, entry));
+    struct Plugin {
+        /**
+         * @brief Creates a plugin and registers it within SerpentLua's plugin manager.
+         *
+         * The plugin doesn't initialize if missing metadata keys.
+         *
+         * @param metadata The metadata for the plugin, must have the three keys: `name`, `id`, and `version`.
+         * @param mod The mod that is creating the plugin, this should normally be Mod::get()
+         * @param entry The function that gets called after a script's Lua state is initialized. This function should bind or set the states for the script.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(void, create, (std::unordered_map<std::string, std::string> metadata, geode::Mod* mod, std::function<void(lua_State*)> entry), (metadata, mod, entry));
+
+        /**
+         * @brief Returns the name of the plugin.
+         *
+         * @param id The ID of the plugin.
+         *
+         * @returns std::string the name of the plugin. Returns "" if the plugin doesn't exist at all.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getName, (const std::string& id), (id));
+
+        /**
+         * @brief Returns the version of the plugin.
+         *
+         * @param id The ID of the plugin.
+         *
+         * @returns std::string the version of the plugin. Returns "" when the plugin doesn't exist at all.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(std::string, getVersion, (const std::string& id), (id));
+
+        /**
+         * @brief Returns how many scripts use the plugin.
+         *
+         * @param id The ID of the plugin.
+         *
+         * @returns int The number of scripts that use the plugin. Will return -1 if the plugin doesn't exist at all.
+        */
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(int, getLoadCount, (const std::string& id), (id));
+    };
 }
