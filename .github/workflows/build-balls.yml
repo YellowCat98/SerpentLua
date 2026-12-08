@@ -30,6 +30,7 @@ jobs:
           name: yellowcat98.serpentlua.geode
           path: ./dependencies
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          skip_unpack: true
 
       - uses: geode-sdk/build-geode-mod-docker@v1
         with:
