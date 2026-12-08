@@ -48,6 +48,6 @@
 	"api": {
 		"include": ["include/api/*.hpp"],
 		"strip_include_prefix": "include/api",
-		"cmake": ["cmake/*.cmake"]
+		"cmake": ["cmake/DependencyMain.cmake"]
 	}
 }

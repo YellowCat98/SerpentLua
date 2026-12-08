@@ -14,7 +14,7 @@
 - Scripts: removed `--@nostd` metadata flag.
 - Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive.
 - Internal: Reorganized code. (boy do i have to reorganize code a lot!)
-- Removed all usage of `std::filesystem::path` and replaced it with `asp::fs`.
+- Internal: Removed all usage of `std::filesystem::path` and replaced it with `asp::fs`.
 - API changes: Plugin entry function now takes `Plugin*, lua_State*` as parameters where the first is the plugin instance and the second is the script's lua interpreter state.
 - Misc: Rewritten open scripts button in the settings menu to use Geode's official tools. (the old implementation WAS working but it broke in geode v6 probably due to breaking changes and it cost less to just rewrite it)
 - Plugins: Removed `PluginMetadata` and placed its contents in `Plugin`.

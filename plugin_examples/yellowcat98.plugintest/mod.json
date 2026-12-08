@@ -11,6 +11,7 @@
 	"version": "v2.0.0",
 	"developer": "YellowCat98",
 	"description": "the",
+	"early-load": true,
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3",
 		"yellowcat98.serpentlua": {
