@@ -2,10 +2,10 @@
 #include <yellowcat98.serpentlua/api/SerpentLua.hpp>
 
 using namespace geode::prelude;
+namespace SL = SerpentLua::api;
 
 $on_mod(Loaded) {
-    SerpentLua::api::Plugin::needsToInit(Mod::get());
-    SerpentLua::api::Plugin::create({
+    SL::Plugin::create({
         {"name", "SerpentLua test plugin"},
         {"id", "yellowcat98.plugintest"},
         {"version", "2.0.0"}
@@ -29,5 +29,5 @@ $on_mod(Loaded) {
 
         lua_pop(L, 2);
     });
-    SerpentLua::api::Plugin::initDone(Mod::get());
+    //SL::Plugin::initDone(Mod::get());
 }

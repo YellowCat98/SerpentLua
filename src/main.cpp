@@ -24,10 +24,10 @@ Result<void, std::vector<std::pair<std::string, std::string>>> createDirs(const 
 	return Err(errs);
 }
 
-std::vector<Mod*> getDependants() {
+std::vector<Mod*> getEnabledDependants() {
 	std::vector<Mod*> ret;
 	for (const auto mod : Loader::get()->getAllMods()) {
-		if (mod->depends(Mod::get()->getID())) ret.push_back(mod);
+		if (mod->depends(Mod::get()->getID()) && mod->isOrWillBeEnabled()) ret.push_back(mod);
 	}
 
 	return ret;
@@ -58,6 +58,8 @@ $on_mod(Loaded) {
 		log::error("{}", initpluginres.err().value());
 		return;
 	}
+
+	globals::pluginsYetToLoad = getEnabledDependants();
 
 	log::info("Waiting for plugins to load...");
 

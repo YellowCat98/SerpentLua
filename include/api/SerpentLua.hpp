@@ -47,14 +47,9 @@ namespace SerpentLua::api {
         GEODE_EVENT_EXPORT_MEMBER_STATIC(int, getLoadCount, (const std::string& id), (id));
 
         /**
-         * @brief Marks a Mod that it needs to initialize plugins.
-         * 
-         * @param mod The mod. Should be Mod::get() most of the time.
-        */
-        GEODE_EVENT_EXPORT_MEMBER_STATIC(void, needsToInit, (geode::Mod* mod), (mod));
-
-        /**
          * @brief Marks a Mod as finished creating all of its plugins.
+         *
+         * Always call this, as not calling it will cause SerpentLua to infinitely wait for plugins to load even if they already did.
          *
          * @param mod The mod. Should be Mod::get() most of the time.
         */

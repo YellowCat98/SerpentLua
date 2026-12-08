@@ -56,8 +56,7 @@
 - id: internal ID SerpentLua will use to identify this script. (note!!! Scripts will not load if their filename doesn't correspond with their ID!)
 - version: The version of the script. (Note that this isn't really used anywhere, but it's still important to increment it when necessary)
 - serpent-version: The version of SerpentLua that the script targets.
-- plugins: The plugins the script relies on. They are separated by spaces. The version after the `@` is version of the plugin the scripts target. For example `serpentlua.std@1.0.0` means that the script uses the `serpentlua.std` plugin while targeting version v1.0.0. For backwards compatibility purposes with older scripts, you can still not specify any version (`--@plugins serpentlua.std` or `--@plugins serpentlua.std@*`) and SerpentLua will just ignore the version and the script will load regardless of what plugin version you have installed. It is heavily recommended that you specify a target version. Specifying a target version will help prevent scripts from erroring when you update a plugin. Support for this capability will be removed in SerpentLua v2.0.0.
-- nostd (Optional!): Whether to import the Lua standard library or not. This option defaults to true when not provided. (I see no reason why you'd want to use this. Maybe if you're looking to maximize your `sudo apt install opsec` and post it on TikTok)
+- plugins: The plugins the script relies on. They are separated by spaces. The version after the `@` is version of the plugin the scripts target. For example `serpentlua.std@1.0.0` means that the script uses the `serpentlua.std` plugin while targeting version v1.0.0. Though you can target ANY version with simply not adding the `@` or doing `@*` instead.
 
 - The first 7 lines must only contain metadata. SerpentLua rejects any script where the 1st-7th lines aren't metadata.
 - Error examples:
@@ -83,60 +82,8 @@
 - [UI Example](script_examples/examples.ui.lua): Basic example for the UI module in the standard SerpentLua plugin. A module which allows writing basic UI code. (Though it requires that you use a Plugin like Modify to execute code at the `init` of any CCLayer.)
 
 ## Plugins
-- Note: this is rather advanced. If you're looking just to create scripts, skip this.
-### Native plugins
-#### Creating your first native plugin
-- This will only include how plugins are written. View [this](plugin_examples/yellowcat98.plugintest/README.md) for compilation.
-0. Get `lua.lib` from whatever release of SerpentLua you have installed. As well as the Lua C API version `5.4.6`. (This step was added last and i just wasnt feeling like making it step 1 and incrementing the other steps lol)
-1. Create a `plugin.slm` file inside the root of the project. Inside it, write your plugin metadata. Plugin metadata is written the exact same as Script metadata with the exception of removing the `--@nostd` and `--@plugins` keys.
-2. Create a `serpentlua.rc` file containing the following:
-`SERPENTLUA_METADATA RCDATA "plugin.slm"`
-3. Create your `main.cpp` source file.
-4. Include the Lua C API.
-5. Declare the struct `__metadata`:
-> ```c++
-> struct __metadata {
->	 const char* name;
->	 const char* developer;
->	 const char* id;
->	 const char* version;
->	 const char* serpentVersion;
->  const char** plugins; // note! `plugins` is intended for scripts.
-> };
-> ```
-6. Declare the struct `SerpentLuaAPI`:
-> ```cpp
-> struct SerpentLuaAPI {
->	 void (*log)(__metadata, const char*, const char*); // Basic logging function for plugins.
->  __metadata (*get_script)(lua_State*); // Basic function for retrieving scripts through state.
->	 __metadata metadata; // Allows access to your plugin's metadata.
->	 HMODULE handle; // Your Plugin's HMODULE.
-> };
-> ```
-7. Declare the static variable of type `SerpentLuaAPI` (must be of any name, example: `static SerpentLuaAPI api;`)
-8. Declare `initNativeAPI`
-> ```c++
-> // Important! must be exported with `extern "C"` as SerpentLua will call it!
-> extern "C" __declspec(dllexport) void initNativeAPI(SerpentLuaAPI TheCoolAPI) {
->	 api = TheCoolAPI; // `api` being the static variable you declared the previous step.
-> }
-9. Declare your `entry` function with the signature `extern "C" __declspec(dllexport) void entry(lua_State* L);`. lua_State* L being the Lua interpreter of whatever script is using your plugin.
-10. Inside your entry function, create a table, this table is where you store everything about your plugin.
-11. Make sure to insert your table inside the `serpentlua_modules` table in order to expose it to scripts.
-12. Compile it using [this](plugin_examples/yellowcat98.plugintest/README.md) example.
-
-- If you link any dynamic libraries to your plugin, insert them in the `{config_dir}/plugin_deps/plugin_filename/` folder.
-  - plugin_filename: The name of your .slp file with the .slp extension omitted.
-  - config_dir: The config directory of SerpentLua, located at `{gd_dir}/geode/config/yellowcat98.serpentlua/`
-
-- You can use any Lua wrapper you want, as this is just a DLL that links the Lua C API.
-
-#### Native plugin example worth looking at
-[PluginTest](plugin_examples/yellowcat98.plugintest): A basic plugin example. Exposes a `the_Function` and a `coolVar` variable to Lua.
-
-### Non-native plugins
-#### Creating your first non-native plugin with the SerpentLua API
-- Note: Prior Geode SDK knowledge is highly recommended.
+- Note: This guide assumes you have knowledge using Geode SDK.
+## Creating your first plugin with SerpentLua.
 1. Add `yellowcat98.serpentlua` as a dependency in your `mod.json`.
 2. Enable `early-load` in your `mod.json`. SerpentLua waits for plugins to load, not enabling `early-load` will cause scripts to load too late.
 3. Include `<yellowcat98.serpentlua/include/SerpentLua.hpp>`
