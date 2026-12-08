@@ -19,37 +19,43 @@
   - [Creating your first plugin](#creating-your-first-plugin)
     - [Defintions](#definitions)
     - [Steps](#steps)
-  - [Plugin example worth looking at](#plugin-example-worth-looking-at)
+  - [Examples worth looking at](#examples-worth-looking-at)
 
 ## Scripts
 ### Creating your first script
-- Simply create a `.lua` file with the ID of your script. (e.g.: `author.script_name.lua` (this is the preferred naming format.))
-- At the first few lines, that is where we insert our metadata.
-- In order for them to not interfere with the Lua interpreter, they are in the form of comments.
-- Example metadata:
+1. Simply create a `.lua` file with the ID of your script. (e.g.: `author.script_name.lua` (this is the preferred convention for the name of the file and the script's ID))
+At the first few lines, that is where we insert our metadata.
+
+In order for them to not interfere with the Lua interpreter, they are in the form of comments, for example:
 > ```lua
 > --@name ScriptName
 > --@developer Author
 > --@id author.script_name
 > --@version 1.0.0
-> --@serpent-version 1.0.2
-> --@plugins yellowcat98.plugintest@1.0.0 serpentlua.std@1.0.0
+> --@serpent-version 2.0.0
+> --@plugins yellowcat98.plugintest@2.0.0 serpentlua.std@2.0.0
 > ```
-- name: The name of the script.
-- developer: The developer of the script.
-- id: internal ID SerpentLua will use to identify this script. (note!!! Scripts will not load if their filename doesn't correspond with their ID!)
-- version: The version of the script. (Note that this isn't really used anywhere, but it's still important to increment it when necessary)
-- serpent-version: The version of SerpentLua that the script targets.
-- plugins: The plugins the script relies on. They are separated by spaces. The version after the `@` is version of the plugin the scripts target. For example `serpentlua.std@1.0.0` means that the script uses the `serpentlua.std` plugin while targeting version v1.0.0. Though you can target ANY version with simply not adding the `@` or doing `@*` instead.
 
-- The first 7 lines must only contain metadata. SerpentLua rejects any script where the 1st-7th lines aren't metadata.
-- Error examples:
+name: The name of the script.
+
+developer: The developer of the script.
+
+id: internal ID SerpentLua will use to identify this script. (note!!! Scripts will not load if their filename doesn't correspond with their ID!)
+
+version: The version of the script. (This doesn't really do anything and only exists for funsies)
+
+serpent-version: The version of SerpentLua that the script targets.
+
+plugins: The plugins the script relies on. They are separated by spaces. The version after the `@` is version of the plugin the scripts target. For example `serpentlua.std@1.0.0` means that the script uses the `serpentlua.std` plugin while targeting version v1.0.0. Though you can target ANY version with simply not adding the `@` or doing `@*` instead.
+
+The first 7 lines must only contain metadata. SerpentLua rejects any script where the 1st-7th lines aren't metadata. Here are examples of an error:
 > ```lua
 > --@name hihi
 > if (this isnt metadata vro!) sudo rm -rf / -- Deleting the french language pack
 > --@jokes-to-repeat-until-unfunny 67
 > ```
-- This will throw:
+
+This will throw:
   - Syntax error.
   - Unknown key `jokes-to-repeat-until-unfunny`
   - Missing keys `id`, `developer`, `version`, `serpent-version`.
@@ -87,11 +93,21 @@
 > }, Mod::get(), /* insert entry function here. */)
 > ```
 Plugins have a separate name, version, and ID from the mod that is creatin them. Though you can still just use your mod's metadata if you wish. Creating multiple plugins is allowed by SerpentLua.
-6. DIE!
+6. Call `SL::Plugin::initDone`:
+> ```c++
+> SL::Plugin::initDone(Mod::get());
+> ```
+This function declares to SerpentLua that your mod has loaded all of its plugins and that it should start loading scripts. This is why it's important to have your mod load early with `early-load`.
+7. You're all set!
 
+## Plugin developing advice
+Always make sure all of your plugin's functions, members, or anything else is in a Lua table. This table should be the plugin's ID and most scripts will expect that.
 
+Avoid modifying other plugins or the entire Lua state.
 
-You may view the [SerpentLua.hpp](include/api/SerpentLua.hpp) header for all exported classes and extra notes.
+Take into account that there is more than a single script, if a plugin needs to store flags related to scripts, make sure to keep them separate. the SerpentLua standard plugin does this.
+
+Despite the fact that the SerpentLua API allows this, please don't call `SL::Plugin::create` with other `Mod*` instances other than your own unless you have a really good reason to.
 
 ## Examples worth looking at
 [PluginTest](plugin_examples/yellowcat98.plugintest): This is a simple test mod for a plugin.
