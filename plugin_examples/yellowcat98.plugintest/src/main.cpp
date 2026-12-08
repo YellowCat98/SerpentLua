@@ -29,5 +29,5 @@ $on_mod(Loaded) {
 
         lua_pop(L, 2);
     });
-    //SL::Plugin::initDone(Mod::get());
+    SL::Plugin::initDone(Mod::get());
 }

@@ -7,7 +7,7 @@
 
 - A Geode mod for creating scripts in the Lua language.
 
-- View the about.md file within this repository for more information.
+- This assumes you've read the about.md of this repository.
 
 ## Table of Contents
 - [Table of Contents](#table-of-contents) (this is important)
@@ -16,26 +16,10 @@
   - [Creating your first script](#creating-your-first-script)
   - [Script examples worth looking at](#script-examples-worth-looking-at)
 - [Plugins](#plugins)
-  - [Native Plugins](#native-plugins)
-      - [Creating your first native plugin](#creating-your-first-native-plugin)
-      - [Native plugin example worth looking at](#native-plugin-example-worth-looking-at)
-  - [Non-native Plugins](#non-native-plugins)
-      - [The SerpentLua Geode API (for non-native plugins)](#the-serpentlua-geode-api-for-non-native-plugins)
-      - [Non-native plugin example worth looking at](#non-native-plugin-example-worth-looking-at)
-
-## Setup
-- Plugins use a global dependency `lua.dll`. Plugins will not load if this file does not exist.
-1. Open Geometry Dash and press the SerpentLua button.
-![Visual Step 1](README_resources/sl_btn_pointer.png)
-2. Press the settings button at the bottom.
-![Visual Step 2](README_resources/settings_btn_pointer.png)
-3. Press the config button at the bottom.
-![Visual Step 3](README_resources/conf_btn_pointer.png)
-4. Enter the `plugin_global_deps` folder.
-![Visual Step 4](README_resources/plugin_dir_pointer.png)
-5. Install `lua.dll` there.
-6. `lua.dll` can be found [here](https://github.com/YellowCat98/SerpentLua/releases/latest)
-- (or just the release of whatever version of SerpentLua you have.)
+  - [Creating your first plugin](#creating-your-first-plugin)
+    - [Defintions](#definitions)
+    - [Steps](#steps)
+  - [Plugin example worth looking at](#plugin-example-worth-looking-at)
 
 ## Scripts
 ### Creating your first script
@@ -82,38 +66,32 @@
 - [UI Example](script_examples/examples.ui.lua): Basic example for the UI module in the standard SerpentLua plugin. A module which allows writing basic UI code. (Though it requires that you use a Plugin like Modify to execute code at the `init` of any CCLayer.)
 
 ## Plugins
-- Note: This guide assumes you have knowledge using Geode SDK.
-## Creating your first plugin with SerpentLua.
-1. Add `yellowcat98.serpentlua` as a dependency in your `mod.json`.
+- Note: This guide assumes you have knowledge using Geode SDK for writing mods. If you're just looking to write scripts, you don't need this unless you're interested in writing plugins.
+## Creating your first plugin.
+
+### Definitions
+- Entry function: A function of signature `void(lua_State*)` that gets called whenever a script initializes.
+
+### Steps
+
+1. Add `yellowcat98.serpentlua` as a dependency in your `mod.json`. You don't need to make it required. You don't need any extra setup as SerpentLua has an automatically included CMake file that adds all the necessary tools needed, ensuring the compiler won't get an orgasm trying to build and ensuring your sanity.
 2. Enable `early-load` in your `mod.json`. SerpentLua waits for plugins to load, not enabling `early-load` will cause scripts to load too late.
-3. Include `<yellowcat98.serpentlua/include/SerpentLua.hpp>`
-4. Define your `entry` function. This function is the same as `entry` in native plugins.
-- (Read ["Creating your first native plugin"](#creating-your-first-native-plugin) steps 10, 11. theyre the exact same i just dont want to rewrite them here)
-5. Inside your `$on_mod(Loaded)` or `$execute`, create your metadata.
+3. Include `<yellowcat98.serpentlua/api/SerpentLua.hpp>`. You can read that header file as it contains some useful functions with comment documentation.
+4. (Optional!) add `namespace SL = SerpentLua::api;` for convenience. This guide will assume you've done it. But if you didn't, replace any occurence of `SL` with `SerpentLua::api` and you'll be fine!
+5. In `$on_mod(Loaded)`, call `SL::Plugin::create`:
 > ```c++
->     auto metadata = SerpentLua::PluginMetadata::createFromMod(Mod::get());
->     // You can use PluginMetadata::create, which instead of taking a `Mod*` argument, it takes a `std::map<std::string, std::string>` that contains your metadata keys. Though there are no advantages over `PluginMetadata::createFromMod`.
->     // PluginMetadata::createFromMod also makes your Plugin automatically use whatever SerpentLua version you have installed.
->     if (!metadata) /* Handle Error. */; // Optional, `metadata` is most unlikely to be nullptr.
->     // The metadata keys aren't constant, you can modify them.
->    // Though if you're modifying the version (for example, separating the plugin's version from your mod's version.), It is recommended to make it have a leading V. (doesn't make any difference, though it looks weird in the plugins list.)
+> SL::Plugin::create({
+>     {"name", "insert name"},
+>     {"id", "insert id (plugins have separate ids)"},
+>     {"version", "insert version"}
+> }, Mod::get(), /* insert entry function here. */)
 > ```
-6. Create your `Plugin*`.
-> ```c++
->     auto res = SerpentLua::Plugin::create(metadata, myEntryFunction); // returns a geode::Result<Plugin*, std::string>.
->     if (res.isErr()) /* Handle error. */;
->
->     auto plugin = res.unwrap();
->     plugin->setPlugin(); // Makes the plugin visible to SerpentLua's Runtime manager.
-> ```
-7. Remove your Mod ID from the `SerpentLua::globals::pluginsYetToLoad` vector.
-> ```c++
->     SerpentLua::globals::pluginsYetToLoad.erase(std::remove(SerpentLua::globals::pluginsYetToLoad.begin(), SerpentLua::globals::pluginsYetToLoad.end(), Mod::get()->getID()), SerpentLua::globals::pluginsYetToLoad.end());
->    // This operation must run regardless of whether the plugin failed to load or not. If not removed, scripts will not load at all.
-> ```
-8. Compile and run your plugin!
+Plugins have a separate name, version, and ID from the mod that is creatin them. Though you can still just use your mod's metadata if you wish. Creating multiple plugins is allowed by SerpentLua.
+6. DIE!
 
-You may view the [SerpentLua.hpp](include/SerpentLua.hpp) header for all exported classes and extra notes.
 
-#### Non-native plugin example worth looking at
-[Non-native Plugintest](plugin_examples/yellowcat98.nonativeplugintest): This pretty much the same thing as PluginTest.
+
+You may view the [SerpentLua.hpp](include/api/SerpentLua.hpp) header for all exported classes and extra notes.
+
+## Examples worth looking at
+[PluginTest](plugin_examples/yellowcat98.plugintest): This is a simple test mod for a plugin.
