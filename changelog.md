@@ -19,6 +19,7 @@
 - Misc: Rewritten open scripts button in the settings menu to use Geode's official tools. (the old implementation WAS working but it broke in geode v6 probably due to breaking changes and it cost less to just rewrite it)
 - Plugins: Removed `PluginMetadata` and placed its contents in `Plugin`.
 - Plugins: Removed all metadata keys except `name`, `id`, and `version`.
+- License: Switched to using Boost Software License v1.0 due to GNU General Public License v3.0 being too restricting.
 
 ## 1.7.0
 - Script Metadata: Reorganize code.
