@@ -1,0 +1,49 @@
+name: Build Geode Mod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+        - target: win
+        #- target: macm1
+        #- target: macintel
+        - target: ios
+        - target: android32
+        - target: android64
+
+    name: Build ${{ matrix.config.target }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get SerpentLua latest build for API mod
+        uses: dawidd6/action-download-artifact@v12
+        with:
+          workflow: build.yml
+          workflow_conclusion: success
+          name: yellowcat98.serpentlua.geode
+          path: ./dependencies
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: ${{ matrix.config.target }}
+          upload: true
+          path: ./plugin_examples/yellowcat98.plugintest
+          external-mods: ./dependencies
+
+  merge:
+    name: Merge
+    runs-on: ubuntu-latest
+    needs: ['build']
+
+    steps:
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        with:
+          upload: true
