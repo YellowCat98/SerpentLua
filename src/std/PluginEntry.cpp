@@ -13,33 +13,25 @@ using namespace SerpentLua;
 using namespace geode::prelude;
 
 SerpentLua::ScriptMetadata* ScriptBuiltin::getMetadata(lua_State* L) {
-	auto it = ScriptBuiltin::contexts.find(L);
-	if (it == ScriptBuiltin::contexts.end()) return nullptr;
-
-	return ScriptBuiltin::contexts.at(L).metadata;
+	return ScriptMetadata::getScriptByState(L);
 }
 
 void ScriptBuiltin::entry(lua_State* L) {
 	sol::state_view state(L);
 
-	auto& ctx = ScriptBuiltin::contexts[L];
-
-	ctx.L = L;
-
-	ctx.mainModule = state.create_table();
-
-	ctx.metadata = RuntimeManager::get()->getScriptByState(L); // its guaranteed to be non-nullptr if the script was able to call ScriptBuiltin::entry
+	ScriptBuiltin::contexts.push_back(L);
+	auto module = state.create_table();
 
 	auto md = ScriptBuiltin::Metadata::entry(state);
-	ctx.mainModule["ScriptMetadata"] = md["ScriptMetadata"];
-	ctx.mainModule["PluginMetadata"] = md["PluginMetadata"];
-	ctx.mainModule["log"] = ScriptBuiltin::Log::entry(state);
-	ctx.mainModule["playground"] = ScriptBuiltin::Playground::entry(state);
-	ctx.mainModule["ui"] = ScriptBuiltin::ui::entry(state);
-	ctx.mainModule["fmt"] = ScriptBuiltin::Format::entry(state);
-	ctx.mainModule["enums"] = ScriptBuiltin::Enums::entry(state);
+	module["ScriptMetadata"] = md["ScriptMetadata"];
+	module["PluginMetadata"] = md["PluginMetadata"];
+	module["log"] = ScriptBuiltin::Log::entry(state);
+	module["playground"] = ScriptBuiltin::Playground::entry(state);
+	module["ui"] = ScriptBuiltin::ui::entry(state);
+	module["fmt"] = ScriptBuiltin::Format::entry(state);
+	module["enums"] = ScriptBuiltin::Enums::entry(state);
 
-	state["serpentlua_modules"]["serpentlua.std"] = ctx.mainModule;
+	state["serpentlua_modules"]["serpentlua.std"] = module;
 }
 
 Result<> ScriptBuiltin::initPlugin() {

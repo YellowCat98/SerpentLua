@@ -8,15 +8,7 @@ namespace SerpentLua::ScriptBuiltin {
 
 	inline SerpentLua::Plugin* plugin = nullptr;
 
-	// things for each specific script
-	struct ScriptContext {
-		sol::table mainModule;
-		lua_State* L;
-		ScriptMetadata* metadata;
-		ScriptContext() {}
-	};
-
-	inline std::unordered_map<lua_State*, ScriptContext> contexts;
+	inline std::vector<lua_State*> contexts;
 
 	geode::Result<> initPlugin();
 
