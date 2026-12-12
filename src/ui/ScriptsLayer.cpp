@@ -354,7 +354,7 @@ void ScriptsLayer::importPlugin(CCObject*) {
 		if (result.isErr()) {
 			FLAlertLayer::create(
 				"Error",
-				fmt::format("An error occurred importing: \n", *(result.err())).c_str(),
+				fmt::format("An error occurred importing: {}\n", *(result.err())).c_str(),
 				"OK"
 			)->show();
 			return;
@@ -364,6 +364,16 @@ void ScriptsLayer::importPlugin(CCObject*) {
 
 		if (!opt) return; // cancelled
 		auto path = *opt;
+
+		if (path.extension() != "lua") {
+			FLAlertLayer::create(
+				"Error",
+				"Cannot import a non-Lua script.",
+				"OK"
+			)->show();
+			return;
+		}
+
 		geode::createQuickPopup(
 			"Confirm",
 			fmt::format("Are you sure you want to import {}?", *(path.filename())),
