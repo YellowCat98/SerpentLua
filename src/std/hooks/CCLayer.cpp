@@ -6,8 +6,13 @@ using namespace geode::prelude;
 using namespace SerpentLua;
 
 class $modify(CCLayer) {
+	struct Fields {
+		bool m_addedNodes;
+	};
+
 	void onEnter() {
 		CCLayer::onEnter();
+		if (m_fields->m_addedNodes) return;
 
 		for (const auto& [k, v] : ScriptBuiltin::ui::hooks) {
 			for (const auto& [idObj, funcObj] : v) {
@@ -19,5 +24,7 @@ class $modify(CCLayer) {
 				}
 			}
 		}
+
+		m_fields->m_addedNodes = true;
 	}
 };
