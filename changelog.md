@@ -14,6 +14,7 @@
 - SL Plugin v2.0.0: Changed `SL.ScriptMetadata.plugins`'s type from an array to a table. (view examples)
 - SL Plugin v2.0.0: Removed `SL.playground.init`, no need to call it now.
 - SL Plugin v2.0.0: Removed `SL.ScriptMetadata.errors`.
+- SL Plugin v2.0.0: Added a way to modify layers through their IDs. Read SL Example 04 in the GitHub repository for documentation.
 
 - Plugins: Discontinued native plugins.
 - Plugins: Do not unload unused plugins so mod developers can assume their plugin is alive after it's initialized.

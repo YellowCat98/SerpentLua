@@ -1,54 +1,51 @@
 --@name SL Example 04
 --@id examples.ui
 --@version 1.0.0
---@serpent-version 1.3.0
+--@serpent-version 2.0.0
 --@developer YellowCat98
---@plugins serpentlua.std@1.1.1 yellowcat98.modify@1.1.4
+--@plugins serpentlua.std@2.0.0
 
--- Note! This example uses the Modify plugin by YellowCat98.
--- Get the Modify plugin from the main SerpentLua plugin index via ID "yellowcat98.modify" to use this example.
 
 -- Basic example for using the UI system that the SerpentLua plugin provides.
+-- You can use this as documentation as it demonstrates pretty much all features of SerpentLua's UI capabilities.
 
--- Simple counter.
+-- This is a very simple counter.
 
 local SL = require("serpentlua.std")
-local Modify = require("yellowcat98.modify")
+
+SL.ui.initModify()
+-- This function lets SerpentLua know that you're going to modify a layer, SerpentLua will ignore the SL.ui.modifyLayer function below if initModify isn't called.
 
 local counter = 0
 
--- Node is simply a class that wraps around a type that lua doesn't understand (CCNode and its derivatives).
+-- Node is simply a class that wraps around a data type that lua doesn't understand (CCNode and its derivatives).
 --[[
 	Types that Node wraps around:
 	cocoso2d::CCNode (NodeType.Node)
 	cocos2d::CCSprite (NodeType.Sprite)
-	cocos2d::CCMenuItemSpriteExtra (NodeType.Button) -- This uses Geode's wrapper `CCMenuItemExt` as it is simpler.
+	cocos2d::CCMenuItemSpriteExtra (NodeType.Button) -- Note that this uses a Geode wrapper around CCMenuItemSpriteExtra which makes it easier to implement this.
 	cocos2d::CCLabelBMFont (NodeType.Label)
 	cocos2d::CCMenu (NodeType.Menu)
-	FLAlertLayer (NodeType.Alert)
-	geode::Notification (NodeType.Notification) -- Notification is a Geode addition
+	FLAlertLayer (NodeType.Alert) -- This is a RobTop node.
+	geode::Notification (NodeType.Notification) -- Notification is a Geode addition.
 ]]
 -- Any other types that aren't bound are registered of type Node.
 -- As long as a type derives from CCNode, it can be registered as Node.
--- With Node, you can call setters and getters (or any method) of any CCNode derivative easily.
--- NodeType is an enum. (which is internally just a table of strings corresponding to numbers.)
+-- NodeType is an enum.
+-- An enum is a list of numbers where there are strings that correspond to it. Though usually you'll always refer to it by its name.
 -- Usage: SL.Enums.ui.NodeType.X
 
-Modify.createHook("hello-hook", "MenuLayer", "init", function(self)
-	if not original(self) then return false end
-	local selfNode = SL.ui.Node.createFromCCNode(self)
-	-- You may use the createFromCCNode function to create a Node instance to be able to call methods of a CCNode.
-	-- `self` is a MenuLayer, which derives from CCNode. (i mean it derives from a bunch of stuff but it ultimately goes down to ccnode anyway)
-	-- You may also provide an argument containing the type of the node (with NodeType)
-
-	-- Via the Node IDs mod, most vanilla nodes have an ID to distinguish between them.
-	-- The first argument determines what node should we look for the child with the provided ID (second argument) in.
-	-- The second argument is simply the ID.
-	-- The third argument is optional. It is the type of the node. If not provided, it will default to the type `Node`.
-	local bottomMenu = SL.ui.Node.getByID(selfNode, "bottom-menu", SL.enums.ui.NodeType.Menu)
-	local rightSideMenu = SL.ui.Node.getByID(selfNode, "right-side-menu", SL.enums.ui.NodeType.Menu)
+-- The Node IDs mod assigns a string ID to every vanilla node, this includes the second child of the scene tree. In the case of the main menu, it's "MenuLayer".
+-- Because of this, it allows us to identify which layer we're modifying.
+-- SerpentLua makes use of this to allow modifying every layer separately.
+-- To find these IDs, it is advised to install the DevTools mod to observe the node tree.
+-- This also allows you to modify other mods' layers, but it's important to keep in mind that mods change with updates.
+SL.ui.modifyLayer("MenuLayer", function(self)
+	-- Because Node IDs provides a simple way to retrieve a specific node through a string ID, we can use the getByID function to construct a Node
+	local bottomMenu = self:getByID("bottom-menu", SL.enums.ui.NodeType.Menu)
+	local rightSideMenu = self:getByID("right-side-menu", SL.enums.ui.NodeType.Menu)
 	-- getByID returns nil if the ID doesn't exist. If you're not sure that a node of that ID exists, make sure to check if it is and handle accordingly.
-	-- In this case, bottom-menu and right-side-menu are surely children of MenuLayer (SerpentLua already requires the Node IDs mod as well as most other mods anyway.)
+	-- In this case, these will always exist and you can assume they exist.
 
 	local label = SL.ui.createLabel(string.format("Counter: %d", counter), "bigFont.fnt")
 	-- SL.ui.createLabel is just a wrapper around the SL.ui.Node.create(SL.enums.ui.NodeType.Label, {text="...",font="..."})
@@ -60,7 +57,7 @@ Modify.createHook("hello-hook", "MenuLayer", "init", function(self)
 		x=SL.ui.getWinSize().width/2,
 		y=SL.ui.getWinSize().height/2
 	})
-	-- getWinSize is self explanatory. Returns a table {width, height} containing the width and height of the screen.
+	-- getWinSize is self explanatory. Returns a table {width, height} containing the width and height of the game's window.
 
 	local node = SL.ui.createButtonWithSprite("GJ_button_01.png", false, function(sender)
 		counter = counter+1
@@ -80,12 +77,8 @@ Modify.createHook("hello-hook", "MenuLayer", "init", function(self)
 	node:method("setID")("my-counter")
 
 	bottomMenu:addChild(node)
-	-- Self explanatory, adds a node to a child.
-	-- doing addChild on bottom-menu automatically places the button inside it without having to do layout stuff.
-	-- You might need to call bottomMenu:method("updateLayout")() on some menus if the node isn't placed alongside the other buttons. (This method only exists for the `Menu` type.)
-	-- As of 1.5.0 SerpentLua does not have any layout support aside from the updateLayout function.
 
-	selfNode:addChild(label)
+	self:addChild(label)
 
 	-- Below is an example of using the Alert node type.
 	local alertButton = SL.ui.createButtonWithSprite("GJ_button_03.png", false, function(sender) -- forgot to mention this, `sender` is just the button itself, though you have to use createFromCCNode to use it within the callback.
@@ -115,15 +108,16 @@ Modify.createHook("hello-hook", "MenuLayer", "init", function(self)
 		alert:method("show")()
 	end)
 	rightSideMenu:addChild(awesomeAlertButton)
-	rightSideMenu:method("updateLayout")() -- This menu requires updateLayout to be called to position the button accordingly.
 
-	return true
+
+	rightSideMenu:method("updateLayout")()
+	bottomMenu:method("updateLayout")()
+	-- This function automatically positions and shifts the other buttons to accomodate yours.
+	-- This is the only exclusive method in Menu. Only call this method after you've already added all your nodes.
 end)
 
-Modify.applyHook("hello-hook")
-
 --[[
-	Creating a Node through the manual way: (the || means "or")
+	Creating a Node through the manual way: (the two big lines `||` indicate "or")
 	SL.ui.createNode <=> SL.ui.Node.create(SL.enums.ui.NodeType.Node, {})
 	SL.ui.createSprite <=> SL.ui.Node.create(SL.enums.ui.NodeType.Sprite, {sprite=string, frameName=bool})
 	SL.ui.createButton <=> SL.ui.Node.create(SL.enums.ui.NodeType.Button, {image=Node, callback=function})

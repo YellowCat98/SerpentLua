@@ -251,5 +251,17 @@ sol::table ScriptBuiltin::ui::entry(sol::state_view state) {
 		"addToNode", &Node::addToNode,
 		"getType", &Node::getType
 	);
+
+	table.set_function("initModify", [&table](sol::this_state ts) {
+		ScriptBuiltin::ui::hooks.insert({ts.lua_state(), sol::state_view(ts).create_table()});
+	});
+
+	table.set_function("modifyLayer", [&table](sol::this_state ts, std::string id, sol::function function) {
+		if (!ScriptBuiltin::ui::hooks.contains(ts.lua_state())) return;
+		sol::table hooks = ScriptBuiltin::ui::hooks[ts.lua_state()];
+
+		hooks[id] = function;
+	});
+
 	return table;
 }

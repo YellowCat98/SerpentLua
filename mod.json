@@ -13,6 +13,12 @@
 	"description": "Make your own mods in Lua.",
 	"early-load": true,
 	"tags": ["developer", "api", "universal", "utility"],
+	"dependencies": {
+		"geode.node-ids": {
+			"required": true,
+			"version": ">=1.24.1"
+		}
+	},
 	"links": {
 		"source": "https://github.com/YellowCat98/SerpentLua",
 		"community": "https://discord.com/invite/qnPgmUVZsV"

@@ -17,6 +17,8 @@ std::function<void(const std::string&, std::function<sol::object(CCNode*, std::o
 namespace SerpentLua::ScriptBuiltin::ui {
 	sol::table entry(sol::state_view state);
 
+	inline std::unordered_map<lua_State*, sol::table> hooks;
+
 	struct Node;
 	struct Attribute {
 		std::function<sol::object(Node*, std::optional<sol::object>)> apply;
