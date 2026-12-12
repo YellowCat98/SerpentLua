@@ -7,87 +7,87 @@
 using namespace SerpentLua;
 
 void api::Plugin::create(std::unordered_map<std::string, std::string> metadata, geode::Mod *mod, std::function<void (lua_State *)> entry) {
-    if (!(metadata.contains("name") && metadata.contains("id") && metadata.contains("version"))) return;
+	if (!(metadata.contains("name") && metadata.contains("id") && metadata.contains("version"))) return;
 
-    auto plugin = SerpentLua::Plugin::create(metadata, mod, std::move(entry));
-    plugin->setPlugin();
+	auto plugin = SerpentLua::Plugin::create(metadata, mod, std::move(entry));
+	plugin->setPlugin();
 }
 
 std::string api::Plugin::getName(const std::string& id) {
-    if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
-        return plugin->getName();
-    }
-    return "";
+	if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
+		return plugin->getName();
+	}
+	return "";
 }
 
 std::string api::Plugin::getVersion(const std::string& id) {
-    if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
-        return plugin->getVersion();
-    }
-    return "";
+	if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
+		return plugin->getVersion();
+	}
+	return "";
 }
 
 int api::Plugin::getLoadCount(const std::string& id) {
-    if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
-        return plugin->getLoadCount();
-    }
-    return -1;
+	if (auto plugin = RuntimeManager::get()->getPluginByID(id)) {
+		return plugin->getLoadCount();
+	}
+	return -1;
 }
 
 void api::Plugin::initDone(geode::Mod* mod) {
-    std::erase(SerpentLua::globals::pluginsYetToLoad, mod);
+	std::erase(SerpentLua::globals::pluginsYetToLoad, mod);
 }
 
 lua_State* api::Script::getLuaState(const std::string& id) {
-    for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
-        if (script.second->getMetadata()->getID() == id) return script.second->getLuaState();
-    }
-    return nullptr;
+	for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
+		if (script.second->getMetadata()->getID() == id) return script.second->getLuaState();
+	}
+	return nullptr;
 }
 
 std::string api::Script::getID(lua_State* state) {
-    for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
-        if (script.second->getLuaState() == state) return script.second->getMetadata()->getID();
-    }
-    return "";
+	for (const auto& script : RuntimeManager::get()->getAllLoadedScripts()) {
+		if (script.second->getLuaState() == state) return script.second->getMetadata()->getID();
+	}
+	return "";
 }
 
 std::string api::Script::getName(const std::string& id) {
-    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
-        return script->getName();
-    }
+	if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+		return script->getName();
+	}
 
-    return "";
+	return "";
 }
 
 std::string api::Script::getDeveloper(const std::string& id) {
-    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
-        return script->getDeveloper();
-    }
+	if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+		return script->getDeveloper();
+	}
 
-    return "";
+	return "";
 }
 
 std::string api::Script::getVersion(const std::string& id) {
-    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
-        return script->getVersion();
-    }
+	if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+		return script->getVersion();
+	}
 
-    return "";
+	return "";
 }
 
 std::string api::Script::getSerpentVersion(const std::string& id) {
-    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
-        return script->getSerpentVersion();
-    }
+	if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+		return script->getSerpentVersion();
+	}
 
-    return "";
+	return "";
 }
 
 std::string api::Script::getPath(const std::string& id) {
-    if (auto script = RuntimeManager::get()->getScriptByID(id)) {
-        return script->getPath();
-    }
+	if (auto script = RuntimeManager::get()->getScriptByID(id)) {
+		return script->getPath();
+	}
 
-    return "";
+	return "";
 }

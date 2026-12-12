@@ -18,5 +18,5 @@ SL.log.info(string.format("TestPlugin threw a cool Variable: \"%s\"", TestPlugin
 
 SL.log.info("The plugins we rely on™:")
 for k, v in pairs(SL.ScriptMetadata.get().plugins) do
-    SL.log.info(k)
+	SL.log.info(k)
 end
