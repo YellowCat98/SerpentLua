@@ -34,7 +34,7 @@ See the next sections for more information.
 - **Q: What is the platform console?**  
   A: The platform console is an additional window that opens alongside GD that shows logs on Windows and macOS. This is useful because SerpentLua logs the Script & Plugin initialization process a lot, it's useful to diagnose if something is wrong. Also because you can make use of it as SerpentLua has useful utilities that log in the default plugin!
 
-- **Q: Why did native plugins go away?**
+- **Q: Why did native plugins go away?**  
   A: There was a rewrite planned for them that overhauled them, but it sounded the same as just a Geode mod if it was worse. Not to mention they exposed a lot of risks because they were just DLLs and they made compatibility with other platforms hard to handle. making Plugins simply Geode mods and focusing more on the optional API made it easier to support all platforms and Geode already provides utilities for API mods.
 
 
