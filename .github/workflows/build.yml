@@ -49,7 +49,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: artifacts
-          skip_decompress: true
+          skip-decompress: true
 
       - name: Release
         uses: softprops/action-gh-release@v2
