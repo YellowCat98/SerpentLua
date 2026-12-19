@@ -54,9 +54,7 @@ Result<> ScriptBuiltin::initPlugin() {
 		return fmt::format("Unable to get builtin plugin metadata `id` property: {}", err);
 	}));
 
-	GEODE_UNWRAP_INTO(auto version, md["version"].asString().mapErr([](auto const& err) {
-		return fmt::format("Unable to get builtin plugin metadata `version` property: {}", err);
-	}));
+	auto version = Mod::get()->getVersion().toVString();
 
 	ScriptBuiltin::plugin = SerpentLua::Plugin::create(
 		{

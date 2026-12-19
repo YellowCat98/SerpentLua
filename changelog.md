@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+- Scripts: Scripts can now use `bit`.
+- SL Plugin: Now following the same version as SerpentLua.
+
 ## 2.0.0
 - Lua: Switched to LuaJIT 2.1
 

@@ -36,6 +36,7 @@ lua_State* Script::createState() {
 	openAsGlobal(state, LUA_MATHLIBNAME, luaopen_math);
 	openAsGlobal(state, LUA_TABLIBNAME, luaopen_table);
 	openAsGlobal(state, LUA_STRLIBNAME, luaopen_string);
+	openAsGlobal(state, LUA_BITLIBNAME, luaopen_bit);
 
 	lua_newtable(state);
 	lua_setglobal(state, "serpentlua_modules");

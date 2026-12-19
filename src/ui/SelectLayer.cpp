@@ -90,8 +90,7 @@ void SelectLayer::createButtons() {
 	auto infoBtn = CCMenuItemExt::createSpriteExtra(infoSpr, [](CCMenuItemSpriteExtra*) {
 		FLAlertLayer::create(
 			"Info",
-			"This is where you may manage your install <cb>scripts</c> and <cb>plugins</c>.\n"
-			"You may upload your own plugins or view information about them if you are a <cy>plugin developer</c>.",
+			"This is where you may manage your installed <cb>scripts</c> and view any <cb>plugins</c>.",
 			"OK"
 		)->show();
 	});
